@@ -19,12 +19,14 @@ import {
   Search,
   PenTool,
   SlidersHorizontal,
-  ChevronRight
+  ChevronRight,
+  Heart
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ReactLenis } from "lenis/react";
 import { AnimatedPage } from "../components/AnimatedPage";
 import { CookingModeModal } from "../components/CookingModeModal";
+import { getFavorites, toggleFavorite } from "../utils/favorites";
 
 interface BoundingBox {
   id?: string;
@@ -74,10 +76,12 @@ export function HomePage() {
   const [suggestedRecipes, setSuggestedRecipes] = useState<any[]>([]);
   const [detectedBoxes, setDetectedBoxes] = useState<BoundingBox[]>([]);
   const [showBoxes, setShowBoxes] = useState<boolean>(true);
+  const [minConfidence, setMinConfidence] = useState<number>(25);
   const [hoveredBoxIndex, setHoveredBoxIndex] = useState<number | null>(null);
   const [currentIngredients, setCurrentIngredients] = useState<string[]>([]);
   const [newIngredientInput, setNewIngredientInput] = useState("");
   const [isRegenerating, setIsRegenerating] = useState(false);
+  const [favoritesSet, setFavoritesSet] = useState<Set<string>>(new Set());
 
   // Cooking Mode Modal
   const [selectedCookingRecipe, setSelectedCookingRecipe] = useState<any | null>(null);
@@ -94,7 +98,17 @@ export function HomePage() {
       } catch (err) {}
     };
     fetchProfile();
+
+    const favs = getFavorites();
+    setFavoritesSet(new Set(favs.map((f) => f.name.toLowerCase())));
   }, []);
+
+  const handleToggleFavoriteCard = (recipe: any, e: React.MouseEvent) => {
+    e.stopPropagation();
+    toggleFavorite(recipe);
+    const favs = getFavorites();
+    setFavoritesSet(new Set(favs.map((f) => f.name.toLowerCase())));
+  };
 
   // Camera handlers
   const startWebcam = async () => {
@@ -515,55 +529,79 @@ export function HomePage() {
                           />
 
                           {/* Bounding Box Layer */}
-                          {showBoxes && detectedBoxes.length > 0 && (
-                            <div className="absolute inset-0 pointer-events-none">
-                              {detectedBoxes.map((box, idx) => {
-                                const isHovered = hoveredBoxIndex === idx;
-                                return (
-                                  <div
-                                    key={idx}
-                                    onMouseEnter={() => setHoveredBoxIndex(idx)}
-                                    onMouseLeave={() => setHoveredBoxIndex(null)}
-                                    className={`absolute pointer-events-auto rounded-lg transition-all cursor-pointer ${
-                                      isHovered
-                                        ? "border-2 border-emerald-300 bg-emerald-400/30 ring-2 ring-emerald-400/50 scale-[1.01] z-30"
-                                        : "border-2 border-emerald-400 bg-emerald-500/15 hover:border-emerald-300 hover:bg-emerald-400/25 z-10"
-                                    }`}
-                                    style={{
-                                      left: `${box.rect.x}%`,
-                                      top: `${box.rect.y}%`,
-                                      width: `${box.rect.w}%`,
-                                      height: `${box.rect.h}%`,
-                                    }}
-                                  >
-                                    <div className="absolute -top-6 left-0 bg-emerald-500 text-black font-extrabold text-[11px] px-2 py-0.5 rounded shadow whitespace-nowrap flex items-center gap-1 z-40">
-                                      <span>{box.name}</span>
-                                      <span className="text-[10px] opacity-80">{box.confidence}%</span>
+                          {showBoxes && detectedBoxes.length > 0 && (() => {
+                            const visibleBoxes = detectedBoxes.filter((box) => box.confidence >= minConfidence);
+                            return (
+                              <div className="absolute inset-0 pointer-events-none">
+                                {visibleBoxes.map((box, idx) => {
+                                  const isHovered = hoveredBoxIndex === idx;
+                                  return (
+                                    <div
+                                      key={idx}
+                                      onMouseEnter={() => setHoveredBoxIndex(idx)}
+                                      onMouseLeave={() => setHoveredBoxIndex(null)}
+                                      className={`absolute pointer-events-auto rounded-lg transition-all cursor-pointer ${
+                                        isHovered
+                                          ? "border-2 border-emerald-300 bg-emerald-400/30 ring-2 ring-emerald-400/50 scale-[1.01] z-30"
+                                          : "border-2 border-emerald-400 bg-emerald-500/15 hover:border-emerald-300 hover:bg-emerald-400/25 z-10"
+                                      }`}
+                                      style={{
+                                        left: `${box.rect.x}%`,
+                                        top: `${box.rect.y}%`,
+                                        width: `${box.rect.w}%`,
+                                        height: `${box.rect.h}%`,
+                                      }}
+                                    >
+                                      <div className="absolute -top-6 left-0 bg-emerald-500 text-black font-extrabold text-[11px] px-2 py-0.5 rounded shadow whitespace-nowrap flex items-center gap-1 z-40">
+                                        <span>{box.name}</span>
+                                        <span className="text-[10px] opacity-80">{box.confidence}%</span>
+                                      </div>
                                     </div>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
+                                  );
+                                })}
+                              </div>
+                            );
+                          })()}
                         </div>
 
                         {/* Controls */}
-                        <div className="mt-4 flex items-center gap-3">
+                        <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
                           {detectedBoxes.length > 0 && (
-                            <button
-                              onClick={() => setShowBoxes(!showBoxes)}
-                              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border flex items-center gap-1.5 transition-colors ${
-                                showBoxes
-                                  ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
-                                  : "bg-white/5 border-white/10 text-zinc-400 hover:text-white"
-                              }`}
-                            >
-                              {showBoxes ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                              <span>{showBoxes ? "Hiện khung nhận diện" : "Ẩn khung"}</span>
-                              <span className="px-1.5 py-0.2 bg-white/10 rounded-full text-[10px] font-bold">
-                                {detectedBoxes.length}
-                              </span>
-                            </button>
+                            <>
+                              <button
+                                onClick={() => setShowBoxes(!showBoxes)}
+                                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border flex items-center gap-1.5 transition-colors ${
+                                  showBoxes
+                                    ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+                                    : "bg-white/5 border-white/10 text-zinc-400 hover:text-white"
+                                }`}
+                              >
+                                {showBoxes ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                                <span>{showBoxes ? "Hiện khung" : "Ẩn khung"}</span>
+                                <span className="px-1.5 py-0.2 bg-white/10 rounded-full text-[10px] font-bold">
+                                  {detectedBoxes.filter((b) => b.confidence >= minConfidence).length}/{detectedBoxes.length}
+                                </span>
+                              </button>
+
+                              {showBoxes && (
+                                <div className="flex items-center gap-1 bg-[#12141c] border border-white/10 rounded-full px-2.5 py-1 text-xs">
+                                  <span className="text-[10px] text-zinc-400 mr-1">Lọc tin cậy:</span>
+                                  {[25, 50, 75].map((val) => (
+                                    <button
+                                      key={val}
+                                      onClick={() => setMinConfidence(val)}
+                                      className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-all ${
+                                        minConfidence === val
+                                          ? "bg-emerald-400 text-black shadow-sm"
+                                          : "text-zinc-400 hover:text-white bg-white/5"
+                                      }`}
+                                    >
+                                      ≥{val}%
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </>
                           )}
 
                           <button
@@ -850,6 +888,24 @@ export function HomePage() {
                                 <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/70 backdrop-blur-md border border-white/10 text-white flex items-center gap-1">
                                   <Clock className="w-3 h-3 text-emerald-400" /> {recipe.cookTime}p
                                 </span>
+                                <button
+                                  type="button"
+                                  onClick={(e) => handleToggleFavoriteCard(recipe, e)}
+                                  className={`w-7 h-7 rounded-full backdrop-blur-md border flex items-center justify-center transition-all ${
+                                    favoritesSet.has(recipe.name?.toLowerCase())
+                                      ? "bg-rose-500/25 border-rose-500/50 text-rose-400 scale-105"
+                                      : "bg-black/60 hover:bg-white/20 border-white/10 text-zinc-300 hover:text-white"
+                                  }`}
+                                  title={favoritesSet.has(recipe.name?.toLowerCase()) ? "Bỏ yêu thích" : "Lưu món yêu thích"}
+                                >
+                                  <Heart
+                                    className={`w-3.5 h-3.5 ${
+                                      favoritesSet.has(recipe.name?.toLowerCase())
+                                        ? "fill-rose-500 text-rose-500"
+                                        : ""
+                                    }`}
+                                  />
+                                </button>
                               </div>
                             </div>
 

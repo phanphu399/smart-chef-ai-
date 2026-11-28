@@ -13,13 +13,16 @@ import {
   Flame,
   Users,
   CheckCircle2,
-  AlertTriangle
+  AlertTriangle,
+  Heart,
+  ExternalLink
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ReactLenis } from "lenis/react";
 import { AnimatedPage } from "../components/AnimatedPage";
 import { ImageWithFallback } from "../components/imgFallBack/ImageWithFallback";
 import { CookingModeModal } from "../components/CookingModeModal";
+import { getFavorites, toggleFavorite } from "../utils/favorites";
 
 interface HistoryItem {
   id: string;
@@ -54,10 +57,21 @@ export function HistoryPage() {
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 8;
+  const [favoritesSet, setFavoritesSet] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     fetchHistory();
+    const favs = getFavorites();
+    setFavoritesSet(new Set(favs.map((f) => f.name.toLowerCase())));
   }, []);
+
+  const handleToggleFavorite = (recipe: any, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    if (!recipe) return;
+    toggleFavorite(recipe);
+    const favs = getFavorites();
+    setFavoritesSet(new Set(favs.map((f) => f.name.toLowerCase())));
+  };
 
   const fetchHistory = async () => {
     const token = localStorage.getItem("access_token");
@@ -230,14 +244,29 @@ export function HistoryPage() {
                           <Clock className="w-3 h-3 text-emerald-400" /> {item.timestamp.split(' · ')[0]}
                         </div>
 
-                        {/* Quick Delete Button */}
-                        <button
-                          onClick={(e) => handleDeleteItem(item.id, e)}
-                          className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 hover:bg-red-500/80 backdrop-blur-md border border-white/10 text-zinc-400 hover:text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all"
-                          title="Xóa mục này"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        {/* Quick Favorite & Delete Buttons */}
+                        <div className="absolute top-3 right-3 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-all">
+                          {item.recipe && (
+                            <button
+                              onClick={(e) => handleToggleFavorite(item.recipe, e)}
+                              className={`w-8 h-8 rounded-full backdrop-blur-md border flex items-center justify-center transition-all ${
+                                favoritesSet.has(item.recipe.name?.toLowerCase())
+                                  ? "bg-rose-500/25 border-rose-500/50 text-rose-400"
+                                  : "bg-black/60 hover:bg-white/20 border-white/10 text-zinc-300 hover:text-white"
+                              }`}
+                              title={favoritesSet.has(item.recipe.name?.toLowerCase()) ? "Bỏ yêu thích" : "Yêu thích"}
+                            >
+                              <Heart className={`w-3.5 h-3.5 ${favoritesSet.has(item.recipe.name?.toLowerCase()) ? "fill-rose-500 text-rose-500" : ""}`} />
+                            </button>
+                          )}
+                          <button
+                            onClick={(e) => handleDeleteItem(item.id, e)}
+                            className="w-8 h-8 rounded-full bg-black/60 hover:bg-red-500/80 backdrop-blur-md border border-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition-all"
+                            title="Xóa mục này"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
 
                       <div className="p-5 flex-1 flex flex-col justify-between">
@@ -352,6 +381,37 @@ export function HistoryPage() {
                       </div>
 
                       <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => {
+                            const recipe = selectedItem.recipe;
+                            setSelectedItem(null);
+                            navigate(`/recipe/${selectedItem.id}`, { state: { recipe } });
+                          }}
+                          className="px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                          title="Xem trang công thức chi tiết"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span className="hidden sm:inline">Chi tiết</span>
+                        </button>
+
+                        <button
+                          onClick={() => handleToggleFavorite(selectedItem.recipe)}
+                          className={`w-9 h-9 flex items-center justify-center rounded-full border transition-colors ${
+                            favoritesSet.has(selectedItem.recipe.name?.toLowerCase())
+                              ? "bg-rose-500/20 border-rose-500/40 text-rose-400"
+                              : "bg-white/5 hover:bg-white/10 border-white/10 text-zinc-400 hover:text-white"
+                          }`}
+                          title={favoritesSet.has(selectedItem.recipe.name?.toLowerCase()) ? "Bỏ yêu thích" : "Lưu vào yêu thích"}
+                        >
+                          <Heart
+                            className={`w-4 h-4 ${
+                              favoritesSet.has(selectedItem.recipe.name?.toLowerCase())
+                                ? "fill-rose-500 text-rose-500"
+                                : ""
+                            }`}
+                          />
+                        </button>
+
                         <button
                           onClick={() => handleDeleteItem(selectedItem.id)}
                           className="w-9 h-9 flex items-center justify-center rounded-full bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-colors border border-red-500/20"
