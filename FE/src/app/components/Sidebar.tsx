@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router";
-import { Upload, History, HelpCircle, UserCircle, ChefHat, Sparkles } from "lucide-react";
+import { Upload, History, HelpCircle, UserCircle, ChefHat } from "lucide-react";
 import { motion } from "framer-motion";
 
 export function Sidebar() {
@@ -63,25 +63,6 @@ export function Sidebar() {
             );
           })}
         </nav>
-      </div>
-
-      {/* Model Engine Badge */}
-      <div className="p-4 m-3.5 rounded-2xl bg-[#141824] border border-white/[0.08] shadow-md">
-        <div className="flex items-center justify-between mb-1.5">
-          <div className="flex items-center gap-1.5 text-emerald-400 font-bold text-xs">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-            </span>
-            <span>YOLOv8 Engine</span>
-          </div>
-          <span className="text-[10px] font-mono text-zinc-400 bg-white/5 px-1.5 py-0.5 rounded">
-            v8.0.x
-          </span>
-        </div>
-        <p className="text-[11px] text-zinc-300 leading-snug">
-          65 nhãn nông sản • mAP50: <strong className="text-amber-400">76.3%</strong>
-        </p>
       </div>
     </aside>
   );
