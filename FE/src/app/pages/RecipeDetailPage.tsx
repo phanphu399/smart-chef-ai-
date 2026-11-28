@@ -16,7 +16,6 @@ import {
   Info
 } from "lucide-react";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
-import { ReactLenis } from "lenis/react";
 import { AnimatedPage } from "../components/AnimatedPage";
 import { ImageWithFallback } from "../components/imgFallBack/ImageWithFallback";
 import { CookingModeModal } from "../components/CookingModeModal";
@@ -112,9 +111,8 @@ export function RecipeDetailPage() {
   };
 
   return (
-    <ReactLenis root>
-      <AnimatedPage>
-        <div className="min-h-screen relative bg-[#0B0E14] text-[#F1F5F9] font-sans pb-36">
+    <AnimatedPage>
+      <div className="min-h-screen relative bg-[#0B0E14] text-[#F1F5F9] font-sans pb-36">
           
           {/* Toast Notification */}
           <AnimatePresence>
@@ -430,6 +428,5 @@ export function RecipeDetailPage() {
           />
         </div>
       </AnimatedPage>
-    </ReactLenis>
   );
 }

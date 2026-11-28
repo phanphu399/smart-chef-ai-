@@ -23,7 +23,6 @@ import {
   Heart
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ReactLenis } from "lenis/react";
 import { AnimatedPage } from "../components/AnimatedPage";
 import { CookingModeModal } from "../components/CookingModeModal";
 import { getFavorites, toggleFavorite } from "../utils/favorites";
@@ -410,9 +409,8 @@ export function HomePage() {
   };
 
   return (
-    <ReactLenis root>
-      <AnimatedPage>
-        <div className="min-h-screen bg-[#0B0E14] text-[#F1F5F9] font-sans pb-36">
+    <AnimatedPage>
+      <div className="min-h-screen bg-[#0B0E14] text-[#F1F5F9] font-sans pb-36">
           
           <div className="max-w-4xl mx-auto pt-10 px-6">
             
@@ -1005,6 +1003,5 @@ export function HomePage() {
 
         </div>
       </AnimatedPage>
-    </ReactLenis>
   );
 }

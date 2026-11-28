@@ -3,7 +3,6 @@ import { useSearchParams, useNavigate } from "react-router";
 import api from "../../service/api";
 import { Search, Loader2, ArrowRight, Flame, Clock, ChefHat } from "lucide-react";
 import { motion } from "framer-motion";
-import { ReactLenis } from "lenis/react";
 import { AnimatedPage } from "../components/AnimatedPage";
 import { ImageWithFallback } from "../components/imgFallBack/ImageWithFallback";
 import { CookingModeModal } from "../components/CookingModeModal";
@@ -104,9 +103,8 @@ export function SearchRecipe() {
   };
 
   return (
-    <ReactLenis root>
-      <AnimatedPage>
-        <div className="min-h-screen bg-[#0B0E14] p-6 md:p-10 flex flex-col items-center justify-center text-[#F1F5F9] font-sans pb-36 relative">
+    <AnimatedPage>
+      <div className="min-h-screen bg-[#0B0E14] p-6 md:p-10 flex flex-col items-center justify-center text-[#F1F5F9] font-sans pb-36 relative">
           <div className="w-full max-w-4xl relative z-10 pt-10 pb-24">
             
             {/* Search Input Bar */}
@@ -239,6 +237,5 @@ export function SearchRecipe() {
           />
         </div>
       </AnimatedPage>
-    </ReactLenis>
   );
 }

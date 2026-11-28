@@ -22,7 +22,6 @@ import {
   ChevronRight
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ReactLenis } from "lenis/react";
 import { AnimatedPage } from "../components/AnimatedPage";
 import { ImageWithFallback } from "../components/imgFallBack/ImageWithFallback";
 import { CookingModeModal } from "../components/CookingModeModal";
@@ -143,9 +142,8 @@ export function ProfilePage() {
   }
 
   return (
-    <ReactLenis root>
-      <AnimatedPage>
-        <div className="relative min-h-screen bg-[#0B0E14] text-[#F1F5F9] p-6 md:p-10 pb-36 font-sans">
+    <AnimatedPage>
+      <div className="relative min-h-screen bg-[#0B0E14] text-[#F1F5F9] p-6 md:p-10 pb-36 font-sans">
           
           {/* Toast Notification */}
           <AnimatePresence>
@@ -475,6 +473,5 @@ export function ProfilePage() {
           />
         </div>
       </AnimatedPage>
-    </ReactLenis>
   );
 }

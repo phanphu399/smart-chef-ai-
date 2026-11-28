@@ -1,5 +1,4 @@
 import { motion } from "framer-motion";
-import { ReactLenis } from "lenis/react";
 import {
   BrainCircuit,
   Code2,
@@ -41,9 +40,8 @@ export function AboutPage() {
   ];
 
   return (
-    <ReactLenis root>
-      <AnimatedPage>
-        <div className="min-h-screen bg-[#0B0E14] text-[#F1F5F9] pb-36 font-sans">
+    <AnimatedPage>
+      <div className="min-h-screen bg-[#0B0E14] text-[#F1F5F9] pb-36 font-sans">
           <div className="max-w-6xl mx-auto px-6 pt-16">
             
             {/* Header */}
@@ -225,6 +223,5 @@ export function AboutPage() {
           </div>
         </div>
       </AnimatedPage>
-    </ReactLenis>
   );
 }

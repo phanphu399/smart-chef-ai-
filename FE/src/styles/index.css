@@ -6,6 +6,15 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
 @layer utilities {
   .glass-card {
     background: rgba(18, 22, 32, 0.75);

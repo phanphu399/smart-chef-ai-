@@ -18,7 +18,6 @@ import {
   ExternalLink
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ReactLenis } from "lenis/react";
 import { AnimatedPage } from "../components/AnimatedPage";
 import { ImageWithFallback } from "../components/imgFallBack/ImageWithFallback";
 import { CookingModeModal } from "../components/CookingModeModal";
@@ -155,9 +154,8 @@ export function HistoryPage() {
   const currentItems = filteredHistory.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   return (
-    <ReactLenis root>
-      <AnimatedPage>
-        <div className="relative min-h-screen bg-[#0B0E14] text-[#F1F5F9] p-6 md:p-10 pb-36 font-sans">
+    <AnimatedPage>
+      <div className="relative min-h-screen bg-[#0B0E14] text-[#F1F5F9] p-6 md:p-10 pb-36 font-sans">
           <div className="max-w-6xl mx-auto pt-8">
             
             {/* Header */}
@@ -525,6 +523,5 @@ export function HistoryPage() {
           </AnimatePresence>
         </div>
       </AnimatedPage>
-    </ReactLenis>
   );
 }
