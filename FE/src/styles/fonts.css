@@ -1,4 +1,4 @@
 @theme {
-    --font-font1: "Roboto Slab", serif;
-    --font-font2: "Saira", sans-serif;
+    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-display: "Outfit", "Plus Jakarta Sans", sans-serif;
 }

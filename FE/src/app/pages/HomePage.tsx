@@ -412,47 +412,49 @@ export function HomePage() {
   return (
     <ReactLenis root>
       <AnimatedPage>
-        <div className="min-h-screen bg-[#090a0f] text-white selection:bg-amber-400 selection:text-black font-sans pb-32">
+        <div className="min-h-screen bg-[#0B0E14] text-[#F1F5F9] font-sans pb-36">
           
           <div className="max-w-4xl mx-auto pt-10 px-6">
             
             {/* Header / Hero */}
-            <div className="mb-8 text-center">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2 block">
-                YOLOv8 Computer Vision • 65 Nhóm thực phẩm
-              </span>
-              <h1 className="text-3xl md:text-5xl font-black tracking-tight text-white mb-3">
-                Nhận diện thực phẩm & Gợi ý món ăn
+            <div className="mb-10 text-center">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-400 text-xs font-bold mb-4 shadow-sm shadow-amber-500/5">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>YOLOv8 Computer Vision • 65 Nhóm thực phẩm Việt</span>
+              </div>
+
+              <h1 className="text-3xl md:text-5xl font-black tracking-tight text-white mb-3 font-display">
+                Nhận diện thực phẩm & Đề xuất món ngon
               </h1>
               <p className="text-sm text-zinc-400 max-w-xl mx-auto leading-relaxed">
-                Chụp ảnh hoặc nhập nguyên liệu thực phẩm bạn có. Hệ thống AI sẽ phân tích và đề xuất ngay các món ăn thơm ngon, chuẩn vị.
+                Tải lên ảnh nguyên liệu hoặc nhập danh sách bạn có. AI sẽ đối chiếu và gợi ý ngay các công thức chuẩn vị, phù hợp mục tiêu dinh dưỡng.
               </p>
 
-              {/* Profile Preferences summary badge (clean & unobtrusive) */}
+              {/* Profile Preferences summary badge */}
               {(userDiet.length > 0 || userAllergens.length > 0) && (
-                <div className="mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-zinc-400">
-                  <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-400" />
+                <div className="mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#141824] border border-white/[0.08] text-xs text-zinc-300 shadow-sm">
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-amber-400" />
                   <span>
-                    Đang áp dụng:{" "}
-                    <strong className="text-white">
+                    Đang ưu tiên:{" "}
+                    <strong className="text-amber-400 font-semibold">
                       {[...userDiet, ...userAllergens.map((a) => `Kiêng ${a}`)].join(", ")}
                     </strong>
                   </span>
-                  <Link to="/profile" className="text-emerald-400 hover:underline ml-1">
-                    Sửa
+                  <Link to="/profile" className="text-amber-400 hover:text-amber-300 font-bold ml-1 hover:underline">
+                    Thay đổi
                   </Link>
                 </div>
               )}
             </div>
 
-            {/* Input Mode Tabs */}
-            <div className="flex justify-center mb-6">
-              <div className="p-1 bg-[#12141c] border border-white/10 rounded-2xl flex gap-1">
+            {/* Input Mode Segmented Control */}
+            <div className="flex justify-center mb-8">
+              <div className="p-1.5 bg-[#121620] border border-white/[0.08] rounded-2xl flex gap-1.5 shadow-lg">
                 <button
                   onClick={() => setInputMode("image")}
                   className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                     inputMode === "image"
-                      ? "bg-emerald-400 text-black shadow-md shadow-emerald-500/20"
+                      ? "bg-gradient-to-r from-amber-500 to-amber-600 text-black shadow-md shadow-amber-500/25"
                       : "text-zinc-400 hover:text-white"
                   }`}
                 >
@@ -463,7 +465,7 @@ export function HomePage() {
                   onClick={() => setInputMode("text")}
                   className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                     inputMode === "text"
-                      ? "bg-emerald-400 text-black shadow-md shadow-emerald-500/20"
+                      ? "bg-gradient-to-r from-amber-500 to-amber-600 text-black shadow-md shadow-amber-500/25"
                       : "text-zinc-400 hover:text-white"
                   }`}
                 >
@@ -474,7 +476,7 @@ export function HomePage() {
             </div>
 
             {/* Main Input Studio Card */}
-            <div className="bg-[#0e1017] rounded-3xl border border-white/10 p-6 md:p-8 shadow-2xl">
+            <div className="bg-[#121620] rounded-3xl border border-white/[0.08] p-6 md:p-8 shadow-2xl backdrop-blur-xl">
               
               {/* TAB 1: IMAGE SCAN (YOLOv8) */}
               {inputMode === "image" && (
@@ -483,19 +485,21 @@ export function HomePage() {
                     onDragOver={handleDragOver}
                     onDragLeave={handleDragLeave}
                     onDrop={handleDrop}
-                    className={`relative min-h-[340px] rounded-2xl border-2 border-dashed flex flex-col items-center justify-center transition-all ${
+                    className={`relative min-h-[350px] rounded-2xl border-2 border-dashed flex flex-col items-center justify-center transition-all ${
                       isDragging
-                        ? "border-emerald-400 bg-emerald-500/10 scale-[0.99]"
-                        : "border-white/10 bg-[#090a0f] hover:border-white/20"
+                        ? "border-amber-400 bg-amber-500/10 scale-[0.99]"
+                        : "border-white/10 bg-[#0E121A]/70 hover:border-amber-500/30"
                     }`}
                   >
                     {isProcessing && (
-                      <div className="absolute inset-0 bg-black/85 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center z-50 p-6 text-center">
-                        <div className="w-12 h-12 border-3 border-zinc-700 border-t-emerald-400 rounded-full animate-spin mb-4" />
-                        <p className="text-xs font-bold uppercase tracking-wider text-emerald-300 animate-pulse">
-                          Đang nhận diện qua YOLOv8 & Lên thực đơn AI...
+                      <div className="absolute inset-0 bg-[#0B0E14]/90 backdrop-blur-md rounded-2xl flex flex-col items-center justify-center z-50 p-6 text-center">
+                        <div className="w-12 h-12 border-3 border-zinc-700 border-t-amber-400 rounded-full animate-spin mb-4" />
+                        <p className="text-xs font-bold uppercase tracking-wider text-amber-400 animate-pulse">
+                          Mô hình YOLOv8 đang phân tích nguyên liệu...
                         </p>
-                        <p className="text-xs text-zinc-500 mt-1">Phân tích thực phẩm và tính toán khẩu phần</p>
+                        <p className="text-xs text-zinc-400 mt-1">
+                          Đang nhận diện vị trí và kích hoạt thuật toán gợi ý thực đơn
+                        </p>
                       </div>
                     )}
 
@@ -505,15 +509,15 @@ export function HomePage() {
                         <div className="absolute bottom-6 left-0 w-full flex justify-center gap-3 z-10">
                           <button
                             onClick={capturePhoto}
-                            className="px-6 py-2.5 bg-emerald-400 text-black rounded-full text-xs font-bold hover:scale-105 transition-transform"
+                            className="px-6 py-2.5 bg-amber-500 text-black rounded-full text-xs font-bold hover:scale-105 transition-transform shadow-lg shadow-amber-500/20"
                           >
-                            Chụp ảnh
+                            Chụp ảnh ngay
                           </button>
                           <button
                             onClick={stopWebcam}
-                            className="px-6 py-2.5 bg-black/60 text-white border border-white/20 rounded-full text-xs font-semibold backdrop-blur-md hover:bg-white/10 transition-colors"
+                            className="px-6 py-2.5 bg-black/70 text-white border border-white/20 rounded-full text-xs font-semibold backdrop-blur-md hover:bg-white/10 transition-colors"
                           >
-                            Hủy
+                            Hủy bỏ
                           </button>
                         </div>
                       </div>
@@ -521,11 +525,11 @@ export function HomePage() {
                       <div className="relative w-full h-full p-4 flex flex-col items-center justify-center">
                         
                         {/* Image Preview with Bounding Box Overlay */}
-                        <div className="relative inline-block max-w-full max-h-[340px] rounded-xl overflow-visible shadow-xl border border-white/10">
+                        <div className="relative inline-block max-w-full max-h-[350px] rounded-2xl overflow-visible shadow-2xl border border-white/10">
                           <img
                             src={uploadedImage}
                             alt="Uploaded Ingredients"
-                            className="max-h-[340px] max-w-full w-auto h-auto object-contain rounded-xl block"
+                            className="max-h-[350px] max-w-full w-auto h-auto object-contain rounded-2xl block"
                           />
 
                           {/* Bounding Box Layer */}
@@ -542,8 +546,8 @@ export function HomePage() {
                                       onMouseLeave={() => setHoveredBoxIndex(null)}
                                       className={`absolute pointer-events-auto rounded-lg transition-all cursor-pointer ${
                                         isHovered
-                                          ? "border-2 border-emerald-300 bg-emerald-400/30 ring-2 ring-emerald-400/50 scale-[1.01] z-30"
-                                          : "border-2 border-emerald-400 bg-emerald-500/15 hover:border-emerald-300 hover:bg-emerald-400/25 z-10"
+                                          ? "border-2 border-amber-300 bg-amber-400/30 ring-2 ring-amber-400/50 scale-[1.01] z-30"
+                                          : "border-2 border-amber-400 bg-amber-500/15 hover:border-amber-300 hover:bg-amber-400/25 z-10"
                                       }`}
                                       style={{
                                         left: `${box.rect.x}%`,
@@ -552,7 +556,7 @@ export function HomePage() {
                                         height: `${box.rect.h}%`,
                                       }}
                                     >
-                                      <div className="absolute -top-6 left-0 bg-emerald-500 text-black font-extrabold text-[11px] px-2 py-0.5 rounded shadow whitespace-nowrap flex items-center gap-1 z-40">
+                                      <div className="absolute -top-6 left-0 bg-amber-400 text-black font-extrabold text-[11px] px-2 py-0.5 rounded shadow whitespace-nowrap flex items-center gap-1 z-40">
                                         <span>{box.name}</span>
                                         <span className="text-[10px] opacity-80">{box.confidence}%</span>
                                       </div>
@@ -564,15 +568,15 @@ export function HomePage() {
                           })()}
                         </div>
 
-                        {/* Controls */}
-                        <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+                        {/* Controls Bar Under Image */}
+                        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                           {detectedBoxes.length > 0 && (
                             <>
                               <button
                                 onClick={() => setShowBoxes(!showBoxes)}
-                                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border flex items-center gap-1.5 transition-colors ${
+                                className={`px-4 py-2 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition-colors ${
                                   showBoxes
-                                    ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+                                    ? "bg-amber-500/15 border-amber-500/40 text-amber-300"
                                     : "bg-white/5 border-white/10 text-zinc-400 hover:text-white"
                                 }`}
                               >
@@ -584,15 +588,17 @@ export function HomePage() {
                               </button>
 
                               {showBoxes && (
-                                <div className="flex items-center gap-1 bg-[#12141c] border border-white/10 rounded-full px-2.5 py-1 text-xs">
-                                  <span className="text-[10px] text-zinc-400 mr-1">Lọc tin cậy:</span>
+                                <div className="flex items-center gap-1 bg-[#141824] border border-white/10 rounded-xl px-3 py-1.5 text-xs">
+                                  <span className="text-[10px] text-zinc-400 mr-1.5 font-bold uppercase tracking-wider">
+                                    Độ tin cậy:
+                                  </span>
                                   {[25, 50, 75].map((val) => (
                                     <button
                                       key={val}
                                       onClick={() => setMinConfidence(val)}
-                                      className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-all ${
+                                      className={`px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all ${
                                         minConfidence === val
-                                          ? "bg-emerald-400 text-black shadow-sm"
+                                          ? "bg-amber-400 text-black shadow-sm"
                                           : "text-zinc-400 hover:text-white bg-white/5"
                                       }`}
                                     >
@@ -611,7 +617,7 @@ export function HomePage() {
                               setDetectedBoxes([]);
                               setShowResults(false);
                             }}
-                            className="px-4 py-1.5 bg-white/10 hover:bg-white/20 border border-white/10 text-white rounded-full font-semibold text-xs transition-colors flex items-center gap-1.5"
+                            className="px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/10 text-white rounded-xl font-semibold text-xs transition-colors flex items-center gap-1.5"
                           >
                             <X className="w-3.5 h-3.5" /> Đổi ảnh khác
                           </button>
@@ -621,16 +627,20 @@ export function HomePage() {
                     ) : (
                       <div className="flex flex-col items-center text-center p-8">
                         <div
-                          className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4 transition-colors ${
-                            isDragging ? "bg-emerald-400 text-black" : "bg-white/5 border border-white/10 text-zinc-400"
+                          className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-4 transition-colors ${
+                            isDragging
+                              ? "bg-amber-400 text-black"
+                              : "bg-[#141824] border border-white/10 text-amber-400 shadow-md"
                           }`}
                         >
-                          <ImagePlus className="w-6 h-6" />
+                          <ImagePlus className="w-7 h-7" />
                         </div>
                         
-                        <h3 className="text-base font-bold text-white mb-1">Kéo thả ảnh nguyên liệu vào đây</h3>
+                        <h3 className="text-base font-bold text-white mb-1">
+                          Kéo thả ảnh nguyên liệu hoặc món ăn vào đây
+                        </h3>
                         <p className="text-xs text-zinc-400 mb-6 max-w-sm leading-relaxed">
-                          Hỗ trợ định dạng JPG, PNG, WEBP (chụp đĩa thức ăn, rau củ, thịt cá...)
+                          Hỗ trợ định dạng JPG, PNG, WEBP (thịt, cá, rau củ quả, trứng...)
                         </p>
 
                         <div className="flex gap-3">
@@ -643,13 +653,13 @@ export function HomePage() {
                           />
                           <button
                             onClick={() => fileInputRef.current?.click()}
-                            className="px-5 py-2.5 bg-white text-black rounded-full text-xs font-bold hover:bg-zinc-200 transition-colors shadow-md"
+                            className="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-black rounded-xl text-xs font-bold transition-colors shadow-md shadow-amber-500/20"
                           >
                             Tải ảnh từ máy
                           </button>
                           <button
                             onClick={startWebcam}
-                            className="px-5 py-2.5 bg-[#141720] border border-white/10 text-white rounded-full text-xs font-semibold hover:bg-white/10 transition-colors flex items-center gap-1.5"
+                            className="px-5 py-2.5 bg-[#141824] border border-white/10 text-white rounded-xl text-xs font-semibold hover:bg-white/10 transition-colors flex items-center gap-1.5"
                           >
                             <Camera className="w-3.5 h-3.5" /> Mở Camera
                           </button>
@@ -662,7 +672,7 @@ export function HomePage() {
                   <button
                     onClick={handleAnalyzeImage}
                     disabled={!imageFile || isProcessing}
-                    className="w-full py-4 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-black text-xs font-black uppercase tracking-wider disabled:opacity-30 disabled:cursor-not-allowed hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20"
+                    className="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 text-black text-xs font-black uppercase tracking-wider disabled:opacity-30 disabled:cursor-not-allowed hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-500/25"
                   >
                     <Sparkles className="w-4 h-4" />
                     <span>Phân tích nguyên liệu & Đề xuất món ăn</span>
@@ -685,11 +695,11 @@ export function HomePage() {
                         onChange={(e) => setManualInput(e.target.value)}
                         onKeyDown={(e) => e.key === "Enter" && addManualItem()}
                         placeholder="VD: Thịt bò, Cà chua, Hành tây..."
-                        className="flex-1 bg-black/50 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white focus:border-emerald-400 outline-none transition-colors"
+                        className="flex-1 bg-[#0E121A] border border-white/10 rounded-2xl px-4 py-3 text-xs text-white placeholder-zinc-500 focus:border-amber-400 outline-none transition-colors"
                       />
                       <button
                         onClick={addManualItem}
-                        className="px-6 bg-white/10 hover:bg-white/20 border border-white/10 text-white rounded-2xl text-xs font-bold transition-colors"
+                        className="px-6 bg-white/10 hover:bg-amber-400 hover:text-black border border-white/10 text-white rounded-2xl text-xs font-bold transition-all"
                       >
                         + Thêm
                       </button>
@@ -710,7 +720,7 @@ export function HomePage() {
                             onClick={() => toggleQuickStaple(staple)}
                             className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${
                               active
-                                ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-300"
+                                ? "bg-amber-500/15 border-amber-500/40 text-amber-300"
                                 : "bg-white/5 border-white/5 text-zinc-400 hover:text-white hover:border-white/20"
                             }`}
                           >
@@ -726,11 +736,11 @@ export function HomePage() {
                     <span className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider block mb-2">
                       Danh sách đã chọn ({manualIngredients.length}):
                     </span>
-                    <div className="flex flex-wrap gap-2 min-h-[38px] p-3 rounded-2xl bg-black/40 border border-white/5">
+                    <div className="flex flex-wrap gap-2 min-h-[38px] p-3 rounded-2xl bg-[#0E121A] border border-white/5">
                       {manualIngredients.map((item) => (
                         <span
                           key={item}
-                          className="px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold flex items-center gap-1.5"
+                          className="px-3 py-1 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold flex items-center gap-1.5"
                         >
                           {item}
                           <X
@@ -740,7 +750,7 @@ export function HomePage() {
                         </span>
                       ))}
                       {manualIngredients.length === 0 && (
-                        <span className="text-zinc-600 text-xs italic py-1">
+                        <span className="text-zinc-500 text-xs italic py-1">
                           Chưa có nguyên liệu nào. Hãy gõ hoặc bấm chọn nhanh ở trên!
                         </span>
                       )}
@@ -751,7 +761,7 @@ export function HomePage() {
                   <button
                     onClick={handleAnalyzeText}
                     disabled={manualIngredients.length === 0 || isProcessing}
-                    className="w-full py-4 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-black text-xs font-black uppercase tracking-wider disabled:opacity-30 disabled:cursor-not-allowed hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20"
+                    className="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 text-black text-xs font-black uppercase tracking-wider disabled:opacity-30 disabled:cursor-not-allowed hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-500/25"
                   >
                     <Sparkles className="w-4 h-4" />
                     <span>Gợi ý món ăn từ nguyên liệu này</span>
@@ -773,15 +783,15 @@ export function HomePage() {
                 >
                   
                   {/* Active Ingredients Management Bar */}
-                  <div className="bg-[#0e1017] border border-white/10 rounded-3xl p-6 md:p-8">
+                  <div className="bg-[#121620] border border-white/[0.08] rounded-3xl p-6 md:p-8 shadow-xl">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-6 border-b border-white/5">
                       <div>
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="text-xs font-bold uppercase tracking-widest text-emerald-400">
+                          <span className="text-xs font-bold uppercase tracking-widest text-amber-400">
                             Nguyên liệu đã xác nhận ({currentIngredients.length})
                           </span>
                         </div>
-                        <h3 className="text-xl font-bold text-white">
+                        <h3 className="text-xl font-bold text-white font-display">
                           Danh sách nguyên liệu dùng để nấu
                         </h3>
                         <p className="text-xs text-zinc-400 mt-1">
@@ -792,7 +802,7 @@ export function HomePage() {
                       <button
                         onClick={handleRegenerateFromIngredients}
                         disabled={isRegenerating || currentIngredients.length === 0}
-                        className="px-5 py-2.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-md shadow-emerald-500/20 shrink-0"
+                        className="px-5 py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-md shadow-amber-500/20 shrink-0"
                       >
                         <RefreshCw className={`w-3.5 h-3.5 ${isRegenerating ? "animate-spin" : ""}`} />
                         <span>{isRegenerating ? "Đang tạo lại..." : "Cập nhật công thức"}</span>
@@ -814,11 +824,11 @@ export function HomePage() {
                             onMouseLeave={() => setHoveredBoxIndex(null)}
                             className={`pl-3 pr-2 py-1.5 rounded-xl border text-xs font-semibold text-white flex items-center gap-2 transition-all ${
                               boxMatchIdx !== -1
-                                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+                                ? "bg-amber-500/10 border-amber-500/30 text-amber-300"
                                 : "bg-white/5 border-white/10"
                             }`}
                           >
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                             <span>{item}</span>
                             <button
                               onClick={() => handleRemoveIngredient(idx)}
@@ -846,7 +856,7 @@ export function HomePage() {
                         onChange={(e) => setNewIngredientInput(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && handleAddCustomIngredient()}
                         placeholder="+ Thêm nguyên liệu (vd: Hành lá, Tiêu, Tỏi...)"
-                        className="flex-1 bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-emerald-400 outline-none transition-colors"
+                        className="flex-1 bg-[#0E121A] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-amber-400 outline-none transition-colors"
                       />
                       <button
                         onClick={handleAddCustomIngredient}
@@ -860,8 +870,8 @@ export function HomePage() {
                   {/* Suggested Recipes Grid */}
                   <div>
                     <div className="flex items-center gap-2 mb-6">
-                      <span className="text-xs font-bold uppercase tracking-widest text-emerald-400">
-                        Đề xuất công thức phù hợp ({suggestedRecipes.length} món)
+                      <span className="text-xs font-bold uppercase tracking-widest text-amber-400">
+                        Đề xuất công thức chuẩn vị ({suggestedRecipes.length} món)
                       </span>
                     </div>
 
@@ -872,7 +882,7 @@ export function HomePage() {
                           initial={{ opacity: 0, y: 20 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: idx * 0.1 }}
-                          className="rounded-3xl overflow-hidden bg-[#0e1017] border border-white/10 flex flex-col justify-between hover:border-emerald-400/40 transition-all duration-300 group shadow-lg"
+                          className="rounded-3xl overflow-hidden bg-[#121620] border border-white/[0.08] hover:border-amber-500/40 flex flex-col justify-between transition-all duration-300 group shadow-xl hover:-translate-y-1.5"
                         >
                           <div>
                             {/* Card Image */}
@@ -882,11 +892,11 @@ export function HomePage() {
                                 alt={recipe.name}
                                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                               />
-                              <div className="absolute inset-0 bg-gradient-to-t from-[#0e1017] via-transparent to-transparent opacity-90" />
+                              <div className="absolute inset-0 bg-gradient-to-t from-[#121620] via-transparent to-transparent opacity-90" />
 
                               <div className="absolute top-3 right-3 flex items-center gap-2">
-                                <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/70 backdrop-blur-md border border-white/10 text-white flex items-center gap-1">
-                                  <Clock className="w-3 h-3 text-emerald-400" /> {recipe.cookTime}p
+                                <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#0B0E14]/80 backdrop-blur-md border border-white/10 text-white flex items-center gap-1">
+                                  <Clock className="w-3 h-3 text-amber-400" /> {recipe.cookTime}p
                                 </span>
                                 <button
                                   type="button"
@@ -911,7 +921,7 @@ export function HomePage() {
 
                             {/* Card Content */}
                             <div className="p-6">
-                              <h3 className="text-lg font-bold text-white mb-1.5 group-hover:text-emerald-400 transition-colors">
+                              <h3 className="text-lg font-bold text-white mb-1.5 group-hover:text-amber-400 transition-colors font-display">
                                 {recipe.name}
                               </h3>
                               <p className="text-xs text-zinc-400 line-clamp-2 mb-4 leading-relaxed">
@@ -947,7 +957,7 @@ export function HomePage() {
                                 )}
                               </div>
 
-                              <div className="flex items-center gap-3 text-xs text-zinc-500">
+                              <div className="flex items-center gap-3 text-xs text-zinc-400">
                                 <span className="flex items-center gap-1">
                                   <Flame className="w-3.5 h-3.5 text-orange-400" /> {recipe.calories} kcal
                                 </span>
@@ -963,7 +973,7 @@ export function HomePage() {
                           <div className="p-6 pt-0 flex gap-2">
                             <button
                               onClick={(e) => handleOpenCookingMode(recipe, e)}
-                              className="flex-1 py-3 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all shadow-md shadow-emerald-500/10"
+                              className="flex-1 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all shadow-md shadow-amber-500/15"
                             >
                               <ChefHat className="w-4 h-4" /> Vào bếp nấu
                             </button>

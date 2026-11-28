@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router";
 import api from "../../service/api";
-import { Search, Loader2, ArrowRight, Flame, Clock, ChefHat, X } from "lucide-react";
+import { Search, Loader2, ArrowRight, Flame, Clock, ChefHat } from "lucide-react";
 import { motion } from "framer-motion";
 import { ReactLenis } from "lenis/react";
 import { AnimatedPage } from "../components/AnimatedPage";
@@ -106,25 +106,23 @@ export function SearchRecipe() {
   return (
     <ReactLenis root>
       <AnimatedPage>
-        <div className="min-h-screen bg-[#000000] p-6 md:p-10 flex flex-col items-center justify-center text-white font-sans selection:bg-white selection:text-black relative">
-          <div className="absolute inset-0 bg-dot-pattern opacity-20 pointer-events-none" />
-
-          <div className="w-full max-w-4xl relative z-10 pt-16 pb-24">
+        <div className="min-h-screen bg-[#0B0E14] p-6 md:p-10 flex flex-col items-center justify-center text-[#F1F5F9] font-sans pb-36 relative">
+          <div className="w-full max-w-4xl relative z-10 pt-10 pb-24">
             
             {/* Search Input Bar */}
             <form onSubmit={handleSearchSubmit} className="mb-10 max-w-xl mx-auto">
               <div className="relative">
-                <Search className="w-5 h-5 text-emerald-400 absolute left-4 top-1/2 -translate-y-1/2" />
+                <Search className="w-5 h-5 text-amber-400 absolute left-4 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder="Tìm món bất kỳ (VD: Bò lúc lắc, Canh chua, Bún chả...)"
-                  className="w-full bg-[#0A0A0C] border border-white/10 rounded-2xl pl-12 pr-28 py-3.5 text-sm text-white placeholder-zinc-500 focus:border-emerald-400 outline-none transition-colors shadow-xl"
+                  className="w-full bg-[#121620] border border-white/[0.08] rounded-2xl pl-12 pr-28 py-3.5 text-xs text-white placeholder-zinc-500 focus:border-amber-400 outline-none transition-colors shadow-xl"
                 />
                 <button
                   type="submit"
-                  className="absolute right-2 top-2 bottom-2 px-4 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-black font-bold text-xs uppercase tracking-wider transition-colors"
+                  className="absolute right-2 top-2 bottom-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs uppercase tracking-wider transition-colors shadow-md shadow-amber-500/20"
                 >
                   Tìm
                 </button>
@@ -132,30 +130,30 @@ export function SearchRecipe() {
             </form>
 
             <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-12 text-center">
-              <span className="text-xs font-bold uppercase tracking-widest text-emerald-400 mb-1 block">
+              <span className="text-xs font-bold uppercase tracking-widest text-amber-400 mb-1.5 block">
                 Intelligent Recipe Query
               </span>
-              <h1 className="text-3xl md:text-5xl font-bold tracking-tight">
+              <h1 className="text-3xl md:text-5xl font-black tracking-tight font-display text-white">
                 {query ? `"${query}"` : "Tìm kiếm công thức nấu ăn"}
               </h1>
             </motion.div>
 
             {isLoading && (
               <div className="flex flex-col items-center py-20">
-                <Loader2 className="w-8 h-8 text-emerald-400 animate-spin mb-4" />
-                <p className="text-zinc-500 text-xs font-semibold animate-pulse uppercase tracking-widest">
+                <Loader2 className="w-8 h-8 text-amber-400 animate-spin mb-4" />
+                <p className="text-zinc-400 text-xs font-semibold animate-pulse uppercase tracking-widest">
                   AI đang tra cứu dữ liệu ẩm thực & dinh dưỡng...
                 </p>
               </div>
             )}
 
             {error && !isLoading && (
-              <div className="py-16 text-center bg-[#0A0A0A] border border-white/5 rounded-3xl max-w-lg mx-auto">
-                <Search className="w-10 h-10 text-zinc-700 mx-auto mb-4" />
+              <div className="py-16 text-center bg-[#121620] border border-white/[0.08] rounded-3xl max-w-lg mx-auto shadow-xl">
+                <Search className="w-10 h-10 text-zinc-600 mx-auto mb-4" />
                 <p className="text-zinc-400 font-medium text-sm mb-6">{error}</p>
                 <button
                   onClick={() => navigate("/")}
-                  className="text-xs font-semibold text-emerald-400 border-b border-emerald-400/40 hover:border-emerald-400 transition-all pb-1"
+                  className="text-xs font-semibold text-amber-400 border-b border-amber-400/40 hover:border-amber-400 transition-all pb-1"
                 >
                   Quay lại trang chủ
                 </button>
@@ -166,25 +164,25 @@ export function SearchRecipe() {
               <motion.div
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="bg-[#0A0A0C] rounded-[2.5rem] p-6 md:p-8 border border-white/10 flex flex-col md:flex-row gap-8 items-center shadow-2xl"
+                className="bg-[#121620] rounded-3xl p-6 md:p-8 border border-white/[0.08] flex flex-col md:flex-row gap-8 items-center shadow-2xl"
               >
-                <div className="w-full md:w-1/2 h-[380px] rounded-2xl overflow-hidden shrink-0 relative">
+                <div className="w-full md:w-1/2 h-[360px] rounded-2xl overflow-hidden shrink-0 relative">
                   <ImageWithFallback
                     src={recipe.image}
                     alt={recipe.name}
                     className="w-full h-full object-cover filter brightness-95"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#121620] via-transparent to-transparent opacity-90" />
                 </div>
 
                 <div className="w-full md:w-1/2 pr-2 md:pr-4 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center gap-2 mb-3">
-                      <span className="px-3 py-1 bg-emerald-500/10 border border-emerald-500/30 rounded-full text-[10px] font-bold text-emerald-300 uppercase tracking-widest">
+                      <span className="px-3 py-1 bg-amber-500/10 border border-amber-500/30 rounded-full text-[10px] font-bold text-amber-300 uppercase tracking-widest">
                         AI Selected Dish
                       </span>
                     </div>
-                    <h2 className="text-2xl md:text-3xl font-bold mb-3 tracking-tight text-white">
+                    <h2 className="text-2xl md:text-3xl font-bold mb-3 tracking-tight text-white font-display">
                       {recipe.name}
                     </h2>
                     <p className="text-zinc-400 text-xs leading-relaxed mb-6 italic">
@@ -193,19 +191,19 @@ export function SearchRecipe() {
 
                     <div className="flex gap-8 mb-8 border-t border-white/5 pt-6">
                       <div>
-                        <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest mb-1 flex items-center gap-1">
+                        <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-widest mb-1 flex items-center gap-1">
                           <Flame className="w-3.5 h-3.5 text-orange-400" /> Năng lượng
                         </p>
-                        <p className="text-2xl font-bold">
+                        <p className="text-2xl font-bold font-display text-white">
                           {recipe.calories}
                           <span className="text-xs font-normal text-zinc-500 ml-1">kcal</span>
                         </p>
                       </div>
                       <div>
-                        <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest mb-1 flex items-center gap-1">
-                          <Clock className="w-3.5 h-3.5 text-emerald-400" /> Chuẩn bị
+                        <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-widest mb-1 flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5 text-amber-400" /> Chuẩn bị
                         </p>
-                        <p className="text-2xl font-bold">
+                        <p className="text-2xl font-bold font-display text-white">
                           {recipe.cookingTime}
                           <span className="text-xs font-normal text-zinc-500 ml-1">phút</span>
                         </p>
@@ -216,13 +214,13 @@ export function SearchRecipe() {
                   <div className="flex flex-col sm:flex-row gap-3">
                     <button
                       onClick={() => setIsCookingModalOpen(true)}
-                      className="flex-1 py-3.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-500/20"
+                      className="flex-1 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-lg shadow-amber-500/20"
                     >
                       <ChefHat className="w-4 h-4" /> Vào bếp nấu ngay
                     </button>
                     <button
                       onClick={() => handleViewRecipeDetail(recipe)}
-                      className="px-6 py-3.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2"
+                      className="px-6 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2"
                     >
                       Chi tiết <ArrowRight className="w-3.5 h-3.5" />
                     </button>

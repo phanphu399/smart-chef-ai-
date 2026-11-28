@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router";
-import { Upload, Image as ImageIcon, History, HelpCircle, CalendarDays, UserCircle, ChefHat, Sparkles } from "lucide-react";
+import { Upload, History, HelpCircle, UserCircle, ChefHat, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 
 export function Sidebar() {
@@ -15,22 +15,30 @@ export function Sidebar() {
   const isActive = (path: string) => (path === "/" ? location.pathname === "/" : location.pathname.startsWith(path));
 
   return (
-    <aside className="fixed left-0 top-0 h-screen w-64 bg-[#0a0c10]/95 backdrop-blur-xl border-r border-white/10 flex flex-col justify-between z-40">
+    <aside className="fixed left-0 top-0 h-screen w-64 bg-[#0E121A]/95 backdrop-blur-2xl border-r border-white/[0.08] flex flex-col justify-between z-40">
       <div>
-        <div className="p-6 pb-4 border-b border-white/5">
-          <Link to="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-400 to-emerald-400 flex items-center justify-center text-black group-hover:scale-105 transition-transform duration-300 shadow-lg shadow-amber-500/20">
+        {/* Brand Header */}
+        <div className="p-6 pb-5 border-b border-white/[0.06]">
+          <Link to="/" className="flex items-center gap-3.5 group">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-500 via-amber-400 to-amber-300 flex items-center justify-center text-black group-hover:scale-105 transition-transform duration-300 shadow-lg shadow-amber-500/25">
               <ChefHat className="w-6 h-6 stroke-[2.2]" />
             </div>
             <div>
-              <span className="text-lg font-black tracking-tight text-white">SmartChef<span className="text-amber-400">AI</span></span>
-              <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">Kitchen Vision</p>
+              <span className="text-lg font-black tracking-tight text-white font-display">
+                SmartChef<span className="text-amber-400 ml-0.5">AI</span>
+              </span>
+              <p className="text-[10px] text-zinc-400 font-semibold tracking-wider uppercase">
+                Culinary Vision AI
+              </p>
             </div>
           </Link>
         </div>
 
-        <nav className="px-3 pt-6 space-y-1 overflow-y-auto">
-          <p className="px-4 text-[11px] font-bold text-zinc-500 mb-3 uppercase tracking-wider">Thực đơn</p>
+        {/* Navigation Items */}
+        <nav className="px-3 pt-6 space-y-1.5 overflow-y-auto">
+          <p className="px-3.5 text-[10px] font-bold text-zinc-500 mb-2 uppercase tracking-widest">
+            Chức năng chính
+          </p>
           {navItems.map((item) => {
             const active = isActive(item.path);
             return (
@@ -38,16 +46,16 @@ export function Sidebar() {
                 <div
                   className={`relative flex items-center gap-3 px-3.5 py-3 rounded-xl transition-all duration-200 ${
                     active
-                      ? "bg-amber-400/15 text-amber-300 font-bold border border-amber-400/30 shadow-md shadow-amber-500/5"
-                      : "text-zinc-400 hover:bg-white/5 hover:text-white font-medium"
+                      ? "bg-gradient-to-r from-amber-500/15 to-amber-500/5 text-amber-400 font-bold border border-amber-500/30 shadow-sm shadow-amber-500/10"
+                      : "text-zinc-400 hover:bg-white/[0.04] hover:text-white font-medium"
                   }`}
                 >
-                  <item.icon className={`w-4 h-4 transition-colors ${active ? "text-amber-400" : "text-zinc-500"}`} />
+                  <item.icon className={`w-4 h-4 transition-colors ${active ? "text-amber-400" : "text-zinc-400"}`} />
                   <span className="text-xs">{item.name}</span>
                   {active && (
                     <motion.div
                       layoutId="sidebar-active"
-                      className="absolute left-0 top-1/4 bottom-1/4 w-1 bg-amber-400 rounded-r-full"
+                      className="absolute left-0 top-1/4 bottom-1/4 w-1 bg-amber-400 rounded-r-full shadow-sm shadow-amber-400"
                     />
                   )}
                 </div>
@@ -57,14 +65,22 @@ export function Sidebar() {
         </nav>
       </div>
 
-      {/* Bottom Model Badge */}
-      <div className="p-4 m-3 rounded-2xl bg-gradient-to-br from-white/[0.04] to-transparent border border-white/5 text-xs">
-        <div className="flex items-center gap-1.5 text-emerald-400 font-bold mb-1">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>YOLOv8 Active</span>
+      {/* Model Engine Badge */}
+      <div className="p-4 m-3.5 rounded-2xl bg-[#141824] border border-white/[0.08] shadow-md">
+        <div className="flex items-center justify-between mb-1.5">
+          <div className="flex items-center gap-1.5 text-emerald-400 font-bold text-xs">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+            </span>
+            <span>YOLOv8 Engine</span>
+          </div>
+          <span className="text-[10px] font-mono text-zinc-400 bg-white/5 px-1.5 py-0.5 rounded">
+            v8.0.x
+          </span>
         </div>
-        <p className="text-[11px] text-zinc-400 leading-tight">
-          65 nhãn nông sản • mAP50: 76.3%
+        <p className="text-[11px] text-zinc-300 leading-snug">
+          65 nhãn nông sản • mAP50: <strong className="text-amber-400">76.3%</strong>
         </p>
       </div>
     </aside>

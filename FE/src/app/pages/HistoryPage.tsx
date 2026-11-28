@@ -157,30 +157,32 @@ export function HistoryPage() {
   return (
     <ReactLenis root>
       <AnimatedPage>
-        <div className="relative min-h-screen bg-[#000000] text-white p-6 md:p-10 pb-32">
-          <div className="max-w-6xl mx-auto pt-10">
+        <div className="relative min-h-screen bg-[#0B0E14] text-[#F1F5F9] p-6 md:p-10 pb-36 font-sans">
+          <div className="max-w-6xl mx-auto pt-8">
             
             {/* Header */}
-            <div className="mb-10 flex flex-col md:flex-row justify-between items-start md:items-end border-b border-white/10 pb-8 gap-6">
+            <div className="mb-10 flex flex-col md:flex-row justify-between items-start md:items-end border-b border-white/[0.08] pb-8 gap-6">
               <div>
-                <span className="text-xs font-bold uppercase tracking-widest text-emerald-400 mb-1 block">
+                <span className="text-xs font-bold uppercase tracking-widest text-amber-400 mb-1.5 block">
                   Activity Logs
                 </span>
-                <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-2">Lịch sử nấu ăn & phân tích</h1>
+                <h1 className="text-3xl md:text-4xl font-black tracking-tight mb-2 text-white font-display">
+                  Lịch sử nấu ăn & phân tích
+                </h1>
                 <p className="text-zinc-400 text-sm">
                   Xem lại thực đơn đã gợi ý, kiểm tra danh sách nguyên liệu và bắt đầu nấu lại bất cứ lúc nào.
                 </p>
               </div>
 
               <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
-                <div className="text-xs font-semibold text-zinc-400 bg-white/5 px-4 py-2.5 rounded-full border border-white/10">
-                  Tổng: {history.length} lần quét
+                <div className="text-xs font-semibold text-zinc-300 bg-[#121620] px-4 py-2.5 rounded-full border border-white/[0.08]">
+                  Tổng: <strong className="text-amber-400">{history.length}</strong> lần quét
                 </div>
 
                 {history.length > 0 && (
                   <button
                     onClick={handleClearAll}
-                    className="text-xs font-semibold text-red-400 hover:text-red-300 hover:bg-red-500/10 px-4 py-2.5 rounded-full border border-red-500/20 transition-colors flex items-center gap-1.5"
+                    className="text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 px-4 py-2.5 rounded-full border border-rose-500/20 transition-colors flex items-center gap-1.5"
                     title="Xóa toàn bộ lịch sử"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Xóa tất cả
@@ -202,7 +204,7 @@ export function HistoryPage() {
                       setCurrentPage(1);
                     }}
                     placeholder="Tìm theo tên món hoặc nguyên liệu..."
-                    className="w-full bg-[#0a0a0c] border border-white/10 rounded-2xl pl-11 pr-4 py-3 text-xs text-white placeholder-zinc-500 focus:border-emerald-400 outline-none transition-colors"
+                    className="w-full bg-[#121620] border border-white/[0.08] rounded-2xl pl-11 pr-4 py-3 text-xs text-white placeholder-zinc-500 focus:border-amber-400 outline-none transition-colors"
                   />
                   {searchQuery && (
                     <button
@@ -219,7 +221,7 @@ export function HistoryPage() {
             {/* List or Loading State */}
             {isLoading ? (
               <div className="py-24 flex flex-col items-center">
-                <Activity className="w-8 h-8 text-emerald-400 animate-spin mb-3" />
+                <Activity className="w-8 h-8 text-amber-400 animate-spin mb-3" />
                 <p className="text-xs text-zinc-500 font-medium">Đang tải lịch sử hoạt động...</p>
               </div>
             ) : filteredHistory.length > 0 ? (
@@ -230,18 +232,18 @@ export function HistoryPage() {
                       key={item.id}
                       whileHover={{ y: -4 }}
                       onClick={() => setSelectedItem(item)}
-                      className="bg-white/[0.02] border border-white/10 hover:border-emerald-500/30 hover:bg-white/[0.04] transition-all rounded-3xl overflow-hidden cursor-pointer group flex flex-col relative"
+                      className="bg-[#121620] border border-white/[0.08] hover:border-amber-500/40 rounded-3xl overflow-hidden cursor-pointer group flex flex-col relative shadow-xl transition-all"
                     >
                       <div className="relative h-48">
                         <ImageWithFallback
                           src={item.image}
                           alt="Scan"
-                          className="w-full h-full object-cover filter grayscale-[15%] group-hover:grayscale-0 transition-all duration-500"
+                          className="w-full h-full object-cover filter grayscale-[15%] group-hover:grayscale-0 transition-all duration-500 group-hover:scale-105"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#121620] via-transparent to-transparent opacity-90" />
                         
-                        <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 text-[11px] font-medium text-white flex items-center gap-1.5">
-                          <Clock className="w-3 h-3 text-emerald-400" /> {item.timestamp.split(' · ')[0]}
+                        <div className="absolute top-3 left-3 bg-[#0B0E14]/80 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 text-[11px] font-medium text-white flex items-center gap-1.5">
+                          <Clock className="w-3 h-3 text-amber-400" /> {item.timestamp.split(' · ')[0]}
                         </div>
 
                         {/* Quick Favorite & Delete Buttons */}
@@ -261,7 +263,7 @@ export function HistoryPage() {
                           )}
                           <button
                             onClick={(e) => handleDeleteItem(item.id, e)}
-                            className="w-8 h-8 rounded-full bg-black/60 hover:bg-red-500/80 backdrop-blur-md border border-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition-all"
+                            className="w-8 h-8 rounded-full bg-black/60 hover:bg-rose-500/80 backdrop-blur-md border border-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition-all"
                             title="Xóa mục này"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -271,7 +273,7 @@ export function HistoryPage() {
 
                       <div className="p-5 flex-1 flex flex-col justify-between">
                         <div>
-                          <h3 className="font-bold text-white mb-2 line-clamp-1 group-hover:text-emerald-400 transition-colors">
+                          <h3 className="font-bold text-white mb-2 line-clamp-1 group-hover:text-amber-400 transition-colors font-display">
                             {item.recipe?.name || "Chưa xác định"}
                           </h3>
 
@@ -279,7 +281,7 @@ export function HistoryPage() {
                             {item.topIngredients.slice(0, 3).map((ing, idx) => (
                               <span
                                 key={idx}
-                                className="px-2 py-0.5 bg-white/5 text-zinc-400 rounded-lg text-[10px] font-medium border border-white/5"
+                                className="px-2 py-0.5 bg-white/5 text-zinc-300 rounded-lg text-[10px] font-medium border border-white/5"
                               >
                                 {ing}
                               </span>
@@ -294,12 +296,12 @@ export function HistoryPage() {
 
                         {item.recipe && (
                           <div className="pt-3 border-t border-white/5 flex items-center justify-between text-xs">
-                            <span className="text-zinc-500 flex items-center gap-1">
+                            <span className="text-zinc-400 flex items-center gap-1">
                               <Flame className="w-3.5 h-3.5 text-orange-400" /> {item.recipe.calories} kcal
                             </span>
                             <button
                               onClick={(e) => handleOpenCooking(item.recipe, e)}
-                              className="px-3 py-1 rounded-xl bg-emerald-500/10 hover:bg-emerald-500 hover:text-black border border-emerald-500/30 text-emerald-400 font-bold text-[11px] flex items-center gap-1 transition-all"
+                              className="px-3 py-1 rounded-xl bg-amber-500/10 hover:bg-amber-400 hover:text-black border border-amber-500/30 text-amber-400 font-bold text-[11px] flex items-center gap-1 transition-all"
                             >
                               <ChefHat className="w-3 h-3" /> Nấu lại
                             </button>
@@ -333,10 +335,10 @@ export function HistoryPage() {
                 )}
               </>
             ) : (
-              <div className="text-center py-20 border border-white/10 rounded-3xl bg-white/[0.02]">
+              <div className="text-center py-20 border border-white/[0.08] rounded-3xl bg-[#121620]">
                 <Search className="w-8 h-8 text-zinc-600 mx-auto mb-4" />
-                <p className="text-zinc-400 font-medium">Chưa có dữ liệu lịch sử phù hợp.</p>
-                <p className="text-zinc-600 text-xs mt-1">Hãy thử quét thêm nguyên liệu từ trang chủ!</p>
+                <p className="text-zinc-300 font-medium">Chưa có dữ liệu lịch sử phù hợp.</p>
+                <p className="text-zinc-500 text-xs mt-1">Hãy thử quét thêm nguyên liệu từ trang chủ!</p>
               </div>
             )}
           </div>
@@ -357,7 +359,7 @@ export function HistoryPage() {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   onClick={() => setSelectedItem(null)}
-                  className="fixed inset-0 bg-black/80 backdrop-blur-sm z-40"
+                  className="fixed inset-0 bg-black/85 backdrop-blur-md z-40"
                 />
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 pointer-events-none">
                   <motion.div
@@ -365,19 +367,19 @@ export function HistoryPage() {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95, y: 20 }}
                     onClick={(e) => e.stopPropagation()}
-                    className="bg-[#09090b] border border-white/10 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto pointer-events-auto shadow-2xl flex flex-col"
+                    className="bg-[#121620] border border-white/[0.08] rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto pointer-events-auto shadow-2xl flex flex-col"
                   >
                     {/* Sticky Modal Header */}
-                    <div className="sticky top-0 bg-[#09090b]/90 backdrop-blur-xl border-b border-white/10 px-8 py-5 flex items-center justify-between z-10">
+                    <div className="sticky top-0 bg-[#121620]/95 backdrop-blur-xl border-b border-white/[0.08] px-8 py-5 flex items-center justify-between z-10">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                          <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
                             Chi tiết món ăn đã lưu
                           </span>
                           <span className="text-xs text-zinc-500">•</span>
-                          <span className="text-xs text-zinc-500">{selectedItem.timestamp}</span>
+                          <span className="text-xs text-zinc-400">{selectedItem.timestamp}</span>
                         </div>
-                        <h2 className="text-2xl font-bold text-white mt-1">{selectedItem.recipe.name}</h2>
+                        <h2 className="text-2xl font-bold text-white mt-1 font-display">{selectedItem.recipe.name}</h2>
                       </div>
 
                       <div className="flex items-center gap-2">
@@ -414,7 +416,7 @@ export function HistoryPage() {
 
                         <button
                           onClick={() => handleDeleteItem(selectedItem.id)}
-                          className="w-9 h-9 flex items-center justify-center rounded-full bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-colors border border-red-500/20"
+                          className="w-9 h-9 flex items-center justify-center rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 transition-colors border border-rose-500/20"
                           title="Xóa mục lịch sử này"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -454,7 +456,7 @@ export function HistoryPage() {
                                 Thời gian
                               </p>
                               <p className="text-xl font-bold text-white flex items-center justify-center gap-1">
-                                <Clock className="w-4 h-4 text-emerald-400" /> {selectedItem.recipe.cookingTime}p
+                                <Clock className="w-4 h-4 text-amber-400" /> {selectedItem.recipe.cookingTime}p
                               </p>
                             </div>
                             <div>
@@ -486,7 +488,7 @@ export function HistoryPage() {
                           <div className="mt-6">
                             <button
                               onClick={() => handleOpenCooking(selectedItem.recipe)}
-                              className="w-full py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-500/20"
+                              className="w-full py-3.5 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-lg shadow-amber-500/20"
                             >
                               <ChefHat className="w-4 h-4" /> Bắt đầu nấu lại món này
                             </button>
@@ -504,9 +506,9 @@ export function HistoryPage() {
                             {selectedItem.recipe.instructions.map((step, idx) => (
                               <div
                                 key={idx}
-                                className="p-4 rounded-xl bg-white/5 border border-white/5 flex items-start gap-3"
+                                className="p-4 rounded-xl bg-[#161B28] border border-white/5 flex items-start gap-3"
                               >
-                                <span className="w-6 h-6 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                                <span className="w-6 h-6 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-400 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                                   {idx + 1}
                                 </span>
                                 <p className="text-sm text-zinc-200 leading-relaxed">{step}</p>

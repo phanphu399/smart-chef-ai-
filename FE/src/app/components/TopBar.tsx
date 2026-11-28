@@ -1,19 +1,31 @@
 import { useState, useEffect, useRef } from "react";
-import { Search, User, LogOut, LogIn, Command } from "lucide-react";
+import { Search, User, LogOut, LogIn, Bookmark, ShieldCheck } from "lucide-react";
 import { useNavigate } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
+import api from "../../service/api";
 
 export function TopBar() {
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [username, setUsername] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setIsLoggedIn(!!localStorage.getItem("access_token"));
+    const token = localStorage.getItem("access_token");
+    setIsLoggedIn(!!token);
+
+    if (token) {
+      api.get("/auth/me")
+        .then((res) => setUsername(res.data.username || ""))
+        .catch(() => {});
+    }
+
     const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) setIsMenuOpen(false);
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setIsMenuOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -26,48 +38,101 @@ export function TopBar() {
     }
   };
 
+  const handleLogout = () => {
+    localStorage.removeItem("access_token");
+    setIsLoggedIn(false);
+    setIsMenuOpen(false);
+    navigate("/auth");
+  };
+
   return (
-    <header className="sticky top-0 z-30 w-full h-20 flex items-center justify-between px-8 bg-[#090a0f]/80 backdrop-blur-md border-b border-white/10">
-      <div className="flex-1 max-w-2xl">
+    <header className="sticky top-0 z-30 w-full h-16 flex items-center justify-between px-8 bg-[#0B0E14]/85 backdrop-blur-xl border-b border-white/[0.08]">
+      {/* Search Bar */}
+      <div className="flex-1 max-w-xl">
         <div className="relative group flex items-center">
-          <Search className="absolute left-4 w-4 h-4 text-zinc-500 group-focus-within:text-amber-400 transition-colors" />
+          <Search className="absolute left-3.5 w-4 h-4 text-zinc-500 group-focus-within:text-amber-400 transition-colors" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={handleSearch}
-            placeholder="Tìm kiếm món ăn, mẹo nấu hoặc nguyên liệu (VD: Bò lúc lắc, Canh chua)..."
-            className="w-full bg-[#11131a] border border-white/10 group-focus-within:border-amber-400/50 rounded-full pl-12 pr-16 py-2.5 transition-all outline-none text-xs text-white placeholder:text-zinc-500"
+            placeholder="Tìm kiếm công thức nấu ăn, mẹo bếp hoặc nguyên liệu..."
+            className="w-full bg-[#131722] border border-white/[0.08] focus:border-amber-500/40 focus:bg-[#161B28] rounded-xl pl-10 pr-16 py-2 transition-all outline-none text-xs text-zinc-100 placeholder:text-zinc-500"
           />
-          <div className="absolute right-2.5 flex items-center gap-1 px-2 py-0.5 bg-white/10 rounded-full pointer-events-none text-zinc-400 text-[10px] font-bold">
-            Enter ↵
+          <div className="absolute right-2.5 flex items-center gap-1 px-1.5 py-0.5 bg-white/5 border border-white/5 rounded-md pointer-events-none text-zinc-500 text-[10px] font-mono">
+            ↵ Enter
           </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-4 pl-6" ref={menuRef}>
+      {/* User Actions */}
+      <div className="flex items-center gap-3 pl-6" ref={menuRef}>
         <div className="relative">
-          <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center hover:bg-white/5 transition-colors overflow-hidden">
-            <User className="w-5 h-5 text-zinc-400" />
-          </button>
+          {isLoggedIn ? (
+            <button
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#141824] hover:bg-[#1A2030] border border-white/[0.08] hover:border-amber-500/30 transition-all text-xs text-zinc-200"
+            >
+              <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-amber-500 to-amber-300 text-black font-bold text-xs flex items-center justify-center">
+                {username ? username.charAt(0).toUpperCase() : <User className="w-3.5 h-3.5" />}
+              </div>
+              <span className="font-semibold hidden sm:inline">{username || "Tài khoản"}</span>
+            </button>
+          ) : (
+            <button
+              onClick={() => navigate("/auth")}
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold transition-all shadow-md shadow-amber-500/20"
+            >
+              <LogIn className="w-3.5 h-3.5" />
+              <span>Đăng nhập</span>
+            </button>
+          )}
 
+          {/* Dropdown Menu */}
           <AnimatePresence>
-            {isMenuOpen && (
-              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} className="absolute right-0 mt-3 w-48 glass-elegant rounded-2xl p-2 shadow-2xl">
-                {isLoggedIn ? (
-                  <>
-                    <button onClick={() => { setIsMenuOpen(false); navigate("/profile"); }} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-zinc-300 hover:text-white hover:bg-white/10 transition-all text-sm font-medium mb-1">
-                      <User className="w-4 h-4" /> Hồ sơ cá nhân
-                    </button>
-                    <button onClick={() => { localStorage.removeItem("access_token"); setIsLoggedIn(false); setIsMenuOpen(false); navigate("/auth"); }} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-red-400 hover:bg-red-500/10 transition-all text-sm font-medium">
-                      <LogOut className="w-4 h-4" /> Đăng xuất
-                    </button>
-                  </>
-                ) : (
-                  <button onClick={() => navigate("/auth")} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-white bg-white/10 hover:bg-white/20 transition-all text-sm font-medium">
-                    <LogIn className="w-4 h-4" /> Đăng nhập
-                  </button>
-                )}
+            {isMenuOpen && isLoggedIn && (
+              <motion.div
+                initial={{ opacity: 0, y: 8, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 8, scale: 0.95 }}
+                className="absolute right-0 mt-2.5 w-52 bg-[#121620] border border-white/10 rounded-2xl p-1.5 shadow-2xl z-50"
+              >
+                <div className="px-3 py-2 border-b border-white/5 mb-1">
+                  <p className="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Đang đăng nhập</p>
+                  <p className="text-xs font-bold text-white truncate">{username}</p>
+                </div>
+
+                <button
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    navigate("/profile");
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-white/5 transition-all text-xs font-medium"
+                >
+                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                  <span>Hồ sơ & Kiêng kỵ</span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    navigate("/profile");
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-white/5 transition-all text-xs font-medium"
+                >
+                  <Bookmark className="w-4 h-4 text-amber-400" />
+                  <span>Món ăn yêu thích</span>
+                </button>
+
+                <div className="my-1 border-t border-white/5" />
+
+                <button
+                  onClick={handleLogout}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-rose-400 hover:bg-rose-500/10 transition-all text-xs font-medium"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Đăng xuất</span>
+                </button>
               </motion.div>
             )}
           </AnimatePresence>

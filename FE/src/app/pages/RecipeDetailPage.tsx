@@ -45,16 +45,16 @@ export function RecipeDetailPage() {
   if (!recipe) {
     return (
       <AnimatedPage>
-        <div className="min-h-screen flex items-center justify-center bg-[#090a0f] p-6">
-          <div className="bg-[#11131c] border border-white/10 rounded-3xl p-10 text-center max-w-md shadow-2xl">
+        <div className="min-h-screen flex items-center justify-center bg-[#0B0E14] p-6">
+          <div className="bg-[#121620] border border-white/[0.08] rounded-3xl p-10 text-center max-w-md shadow-2xl">
             <Activity className="w-12 h-12 text-zinc-500 mx-auto mb-4" />
-            <h2 className="text-xl font-bold text-white mb-2">Không tìm thấy công thức</h2>
+            <h2 className="text-xl font-bold text-white mb-2 font-display">Không tìm thấy công thức</h2>
             <p className="text-zinc-400 text-sm mb-6">
               Công thức này có thể đã bị xóa hoặc không được truyền đúng tham số.
             </p>
             <button
               onClick={() => navigate("/")}
-              className="px-6 py-3 bg-emerald-400 text-black font-bold rounded-full text-xs hover:bg-emerald-300 transition-colors shadow-lg shadow-emerald-500/20"
+              className="px-6 py-3 bg-amber-500 text-black font-bold rounded-full text-xs hover:bg-amber-400 transition-colors shadow-lg shadow-amber-500/20"
             >
               Quay lại Quét & Gợi ý
             </button>
@@ -114,7 +114,7 @@ export function RecipeDetailPage() {
   return (
     <ReactLenis root>
       <AnimatedPage>
-        <div className="min-h-screen relative bg-[#090a0f] text-white selection:bg-emerald-400 selection:text-black pb-36 font-sans">
+        <div className="min-h-screen relative bg-[#0B0E14] text-[#F1F5F9] font-sans pb-36">
           
           {/* Toast Notification */}
           <AnimatePresence>
@@ -123,7 +123,7 @@ export function RecipeDetailPage() {
                 initial={{ opacity: 0, y: -20, scale: 0.9 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -20, scale: 0.9 }}
-                className="fixed top-8 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-emerald-500 text-black font-bold text-xs shadow-2xl flex items-center gap-2"
+                className="fixed top-8 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-amber-500 text-black font-bold text-xs shadow-2xl flex items-center gap-2"
               >
                 <Check className="w-4 h-4" /> Đã sao chép công thức vào bộ nhớ tạm!
               </motion.div>
@@ -138,7 +138,7 @@ export function RecipeDetailPage() {
                 alt={recipe.name}
                 className="w-full h-full object-cover filter brightness-[0.55] contrast-110"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#090a0f] via-[#090a0f]/60 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0B0E14] via-[#0B0E14]/65 to-transparent" />
             </motion.div>
           </div>
 
@@ -150,7 +150,7 @@ export function RecipeDetailPage() {
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 onClick={() => navigate(-1)}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-black/60 hover:bg-white/10 backdrop-blur-md border border-white/10 rounded-full text-xs font-semibold transition-all hover:scale-105"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-[#0E121A]/80 hover:bg-white/10 backdrop-blur-md border border-white/10 rounded-full text-xs font-semibold transition-all hover:scale-105 text-zinc-200"
               >
                 <ArrowLeft className="w-4 h-4" /> Trở về
               </motion.button>
@@ -158,7 +158,7 @@ export function RecipeDetailPage() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={handleCopyRecipe}
-                  className="px-4 py-2 bg-black/60 hover:bg-white/10 backdrop-blur-md border border-white/10 rounded-full text-xs font-semibold text-zinc-300 hover:text-white transition-all flex items-center gap-1.5 hover:scale-105"
+                  className="px-4 py-2 bg-[#0E121A]/80 hover:bg-white/10 backdrop-blur-md border border-white/10 rounded-full text-xs font-semibold text-zinc-300 hover:text-white transition-all flex items-center gap-1.5 hover:scale-105"
                   title="Sao chép công thức"
                 >
                   <Share2 className="w-3.5 h-3.5" />
@@ -170,7 +170,7 @@ export function RecipeDetailPage() {
                   className={`px-4 py-2 backdrop-blur-md border rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 hover:scale-105 ${
                     isFav
                       ? "bg-rose-500/20 border-rose-500/40 text-rose-400"
-                      : "bg-black/60 hover:bg-white/10 border-white/10 text-zinc-300 hover:text-white"
+                      : "bg-[#0E121A]/80 hover:bg-white/10 border-white/10 text-zinc-300 hover:text-white"
                   }`}
                   title={isFav ? "Bỏ yêu thích" : "Lưu vào yêu thích"}
                 >
@@ -187,39 +187,39 @@ export function RecipeDetailPage() {
               transition={{ duration: 0.5 }}
               className="mb-12"
             >
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold mb-4">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold mb-4">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Gợi ý chuẩn vị theo nguyên liệu</span>
               </div>
 
-              <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-tight mb-6 max-w-4xl">
+              <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-tight mb-6 max-w-4xl font-display text-white">
                 {recipe.name}
               </h1>
 
               {recipe.reason && (
-                <p className="text-zinc-300 text-sm md:text-base mb-8 max-w-2xl leading-relaxed italic border-l-2 border-emerald-400 pl-4 py-0.5">
+                <p className="text-zinc-300 text-sm md:text-base mb-8 max-w-2xl leading-relaxed italic border-l-2 border-amber-400 pl-4 py-0.5">
                   "{recipe.reason}"
                 </p>
               )}
 
               {/* Meta Pills & Cooking Trigger */}
               <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-2 bg-[#12141c]/90 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/10">
+                <div className="flex items-center gap-2 bg-[#121620]/90 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/[0.08]">
                   <Flame className="w-4 h-4 text-orange-400" />
                   <span className="font-bold text-xs">{recipe.calories || 250} kcal</span>
                 </div>
-                <div className="flex items-center gap-2 bg-[#12141c]/90 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/10">
-                  <Clock className="w-4 h-4 text-emerald-400" />
+                <div className="flex items-center gap-2 bg-[#121620]/90 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/[0.08]">
+                  <Clock className="w-4 h-4 text-amber-400" />
                   <span className="font-bold text-xs">{recipe.cookTime || recipe.cookingTime || 20} phút</span>
                 </div>
-                <div className="flex items-center gap-2 bg-[#12141c]/90 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/10">
+                <div className="flex items-center gap-2 bg-[#121620]/90 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/[0.08]">
                   <Users className="w-4 h-4 text-sky-400" />
                   <span className="font-bold text-xs">{recipe.servings || 2} phần ăn</span>
                 </div>
 
                 <button
                   onClick={() => setIsCookingModalOpen(true)}
-                  className="flex items-center gap-2 bg-emerald-400 hover:bg-emerald-300 text-black px-6 py-2.5 rounded-2xl font-bold text-xs transition-all shadow-lg shadow-emerald-500/25 hover:scale-105 active:scale-95"
+                  className="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black px-6 py-2.5 rounded-2xl font-bold text-xs transition-all shadow-lg shadow-amber-500/20 hover:scale-105 active:scale-95"
                 >
                   <ChefHat className="w-4 h-4" /> Vào bếp nấu (Cooking Mode)
                 </button>
@@ -238,11 +238,11 @@ export function RecipeDetailPage() {
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    className="bg-[#10121a] rounded-3xl p-6 border border-white/10 shadow-xl"
+                    className="bg-[#121620] rounded-3xl p-6 border border-white/[0.08] shadow-xl"
                   >
                     <h2 className="text-xs font-bold text-zinc-400 uppercase tracking-widest mb-4 flex items-center justify-between">
                       <span>Đối chiếu nguyên liệu</span>
-                      <span className="text-[10px] text-emerald-400 font-mono">
+                      <span className="text-[10px] text-amber-400 font-mono font-bold">
                         {availableIngredients.length}/{availableIngredients.length + missingIngredients.length} có sẵn
                       </span>
                     </h2>
@@ -290,7 +290,7 @@ export function RecipeDetailPage() {
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  className="bg-[#10121a] rounded-3xl p-6 border border-white/10 shadow-xl"
+                  className="bg-[#121620] rounded-3xl p-6 border border-white/[0.08] shadow-xl"
                 >
                   <div className="flex items-center justify-between mb-4">
                     <h2 className="text-xs font-bold text-zinc-400 uppercase tracking-widest">
@@ -309,13 +309,13 @@ export function RecipeDetailPage() {
                           className={`flex items-center gap-3 p-2.5 rounded-2xl cursor-pointer transition-all border ${
                             isChecked
                               ? "bg-white/[0.02] border-white/5 text-zinc-500 line-through"
-                              : "bg-white/5 border-white/5 text-zinc-200 hover:bg-white/10 hover:border-white/10"
+                              : "bg-[#161B28] border-white/5 text-zinc-200 hover:border-amber-500/30"
                           }`}
                         >
                           <div
                             className={`w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${
                               isChecked
-                                ? "bg-emerald-500 border-emerald-500 text-black"
+                                ? "bg-amber-400 border-amber-400 text-black font-bold"
                                 : "border-white/20 bg-black/40 text-transparent"
                             }`}
                           >
@@ -333,13 +333,13 @@ export function RecipeDetailPage() {
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  className="bg-[#10121a] rounded-3xl p-6 border border-white/10 shadow-xl"
+                  className="bg-[#121620] rounded-3xl p-6 border border-white/[0.08] shadow-xl"
                 >
                   <h2 className="text-xs font-bold text-zinc-400 uppercase tracking-widest mb-4">
                     Giá trị dinh dưỡng (Macros)
                   </h2>
                   <div className="grid grid-cols-3 gap-3 text-center">
-                    <div className="bg-white/5 rounded-2xl p-3 border border-white/5">
+                    <div className="bg-[#161B28] rounded-2xl p-3 border border-white/5">
                       <span className="text-[10px] text-zinc-400 uppercase tracking-wider block mb-1">Protein</span>
                       <span className="text-lg font-black text-emerald-400">
                         {recipe.protein || recipe.nutrition?.protein || 15}
@@ -347,7 +347,7 @@ export function RecipeDetailPage() {
                       </span>
                     </div>
 
-                    <div className="bg-white/5 rounded-2xl p-3 border border-white/5">
+                    <div className="bg-[#161B28] rounded-2xl p-3 border border-white/5">
                       <span className="text-[10px] text-zinc-400 uppercase tracking-wider block mb-1">Carbs</span>
                       <span className="text-lg font-black text-amber-400">
                         {recipe.carbs || recipe.nutrition?.carbs || 25}
@@ -355,7 +355,7 @@ export function RecipeDetailPage() {
                       </span>
                     </div>
 
-                    <div className="bg-white/5 rounded-2xl p-3 border border-white/5">
+                    <div className="bg-[#161B28] rounded-2xl p-3 border border-white/5">
                       <span className="text-[10px] text-zinc-400 uppercase tracking-wider block mb-1">Chất béo</span>
                       <span className="text-lg font-black text-rose-400">
                         {recipe.fat || recipe.nutrition?.fat || 8}
@@ -372,11 +372,11 @@ export function RecipeDetailPage() {
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  className="bg-[#10121a] rounded-3xl p-6 md:p-8 border border-white/10 shadow-xl"
+                  className="bg-[#121620] rounded-3xl p-6 md:p-8 border border-white/[0.08] shadow-xl"
                 >
                   <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/10">
                     <div>
-                      <h2 className="text-lg font-bold text-white">Hướng dẫn thực hiện từng bước</h2>
+                      <h2 className="text-lg font-bold text-white font-display">Hướng dẫn thực hiện từng bước</h2>
                       <p className="text-xs text-zinc-400 mt-0.5">
                         Làm theo các bước để đạt hương vị chuẩn và giữ trọn dưỡng chất.
                       </p>
@@ -384,7 +384,7 @@ export function RecipeDetailPage() {
 
                     <button
                       onClick={() => setIsCookingModalOpen(true)}
-                      className="px-3.5 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-xs font-bold transition-all flex items-center gap-1.5 shrink-0"
+                      className="px-3.5 py-1.5 rounded-full bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-400 text-xs font-bold transition-all flex items-center gap-1.5 shrink-0"
                     >
                       <ChefHat className="w-3.5 h-3.5" /> Bật chế độ nấu
                     </button>
@@ -394,9 +394,9 @@ export function RecipeDetailPage() {
                     {instructionsToDisplay.map((instruction: string, index: number) => (
                       <div
                         key={index}
-                        className="flex gap-4 p-4 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-white/10 transition-colors"
+                        className="flex gap-4 p-4 rounded-2xl bg-[#161B28] border border-white/5 hover:border-amber-500/20 transition-colors"
                       >
-                        <div className="shrink-0 w-8 h-8 rounded-xl bg-white/5 border border-white/10 text-emerald-400 text-xs font-black flex items-center justify-center">
+                        <div className="shrink-0 w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-black flex items-center justify-center">
                           {String(index + 1).padStart(2, "0")}
                         </div>
                         <p className="text-zinc-200 text-xs md:text-sm leading-relaxed mt-1">
@@ -407,10 +407,10 @@ export function RecipeDetailPage() {
                   </div>
 
                   {/* Chef Pro Tip Callout */}
-                  <div className="mt-8 p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 flex items-start gap-3">
-                    <Info className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                  <div className="mt-8 p-4 rounded-2xl bg-amber-500/5 border border-amber-500/20 flex items-start gap-3">
+                    <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                     <div className="text-xs leading-relaxed text-zinc-300">
-                      <strong className="text-emerald-400 font-semibold block mb-0.5">
+                      <strong className="text-amber-400 font-semibold block mb-0.5">
                         Mẹo nhỏ từ Bếp Trưởng:
                       </strong>
                       Nếu muốn đổi vị hoặc điều chỉnh lượng gia vị khi nấu món này, bạn có thể bấm vào <strong>"Vào bếp nấu"</strong> và dùng tab <strong>"Hỏi Bếp Trưởng AI"</strong> để hỏi kỹ thuật nêm nếm hoặc nguyên liệu thay thế nhé!

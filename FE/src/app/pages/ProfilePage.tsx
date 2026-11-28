@@ -135,8 +135,8 @@ export function ProfilePage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#090a0f] flex flex-col justify-center items-center">
-        <Loader2 className="w-8 h-8 text-emerald-400 animate-spin mb-4" />
+      <div className="min-h-screen bg-[#0B0E14] flex flex-col justify-center items-center">
+        <Loader2 className="w-8 h-8 text-amber-400 animate-spin mb-4" />
         <p className="text-zinc-400 text-xs font-medium">Đang tải hồ sơ dinh dưỡng...</p>
       </div>
     );
@@ -145,7 +145,7 @@ export function ProfilePage() {
   return (
     <ReactLenis root>
       <AnimatedPage>
-        <div className="relative min-h-screen bg-[#090a0f] text-white p-6 md:p-10 pb-36 font-sans">
+        <div className="relative min-h-screen bg-[#0B0E14] text-[#F1F5F9] p-6 md:p-10 pb-36 font-sans">
           
           {/* Toast Notification */}
           <AnimatePresence>
@@ -154,7 +154,7 @@ export function ProfilePage() {
                 initial={{ opacity: 0, y: -20, scale: 0.9 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -20, scale: 0.9 }}
-                className="fixed top-8 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-emerald-500 text-black font-bold text-xs shadow-2xl flex items-center gap-2"
+                className="fixed top-8 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-amber-500 text-black font-bold text-xs shadow-2xl flex items-center gap-2"
               >
                 <Check className="w-4 h-4" /> Đã cập nhật thiết lập dinh dưỡng thành công!
               </motion.div>
@@ -167,18 +167,18 @@ export function ProfilePage() {
             <motion.div
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-[#10121a] border border-white/10 rounded-3xl p-6 md:p-8 mb-8 shadow-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+              className="bg-[#121620] border border-white/[0.08] rounded-3xl p-6 md:p-8 mb-8 shadow-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
             >
               <div className="flex items-center gap-5">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-black text-2xl shrink-0 shadow-lg shadow-emerald-500/10">
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-500 to-amber-300 text-black font-black text-2xl flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/20 font-display">
                   {username ? username.charAt(0).toUpperCase() : <User className="w-7 h-7" />}
                 </div>
 
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <h1 className="text-2xl font-bold tracking-tight text-white">{username}</h1>
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold">
-                      PRO CHEF USER
+                    <h1 className="text-2xl font-bold tracking-tight text-white font-display">{username}</h1>
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[10px] font-bold">
+                      SMART CHEF PRO
                     </span>
                   </div>
                   <p className="text-zinc-400 text-xs">
@@ -190,7 +190,7 @@ export function ProfilePage() {
               {/* Logout Button */}
               <button
                 onClick={handleLogout}
-                className="px-4 py-2 rounded-2xl bg-white/5 hover:bg-red-500/10 border border-white/10 hover:border-red-500/30 text-zinc-400 hover:text-red-400 text-xs font-semibold transition-colors flex items-center gap-2 self-end md:self-auto"
+                className="px-4 py-2 rounded-2xl bg-white/5 hover:bg-rose-500/10 border border-white/10 hover:border-rose-500/30 text-zinc-400 hover:text-rose-400 text-xs font-semibold transition-colors flex items-center gap-2 self-end md:self-auto"
                 title="Đăng xuất"
               >
                 <LogOut className="w-3.5 h-3.5" />
@@ -200,22 +200,22 @@ export function ProfilePage() {
 
             {/* Quick Stat Chips */}
             <div className="grid grid-cols-3 gap-4 mb-8">
-              <div className="bg-[#10121a] border border-white/10 rounded-2xl p-4 text-center">
-                <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-1">Chế độ ăn</p>
+              <div className="bg-[#121620] border border-white/[0.08] rounded-2xl p-4 text-center shadow-lg">
+                <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">Chế độ ăn</p>
                 <p className="text-xl font-black text-white">{dietModes.length}</p>
-                <p className="text-[10px] text-emerald-400 mt-0.5">ưu tiên áp dụng</p>
+                <p className="text-[10px] text-amber-400 mt-0.5 font-medium">ưu tiên áp dụng</p>
               </div>
 
-              <div className="bg-[#10121a] border border-white/10 rounded-2xl p-4 text-center">
-                <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-1">Kiêng kỵ</p>
-                <p className="text-xl font-black text-amber-400">{allergens.length}</p>
-                <p className="text-[10px] text-zinc-500 mt-0.5">thực phẩm loại trừ</p>
+              <div className="bg-[#121620] border border-white/[0.08] rounded-2xl p-4 text-center shadow-lg">
+                <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">Kiêng kỵ</p>
+                <p className="text-xl font-black text-rose-400">{allergens.length}</p>
+                <p className="text-[10px] text-zinc-400 mt-0.5">thực phẩm loại trừ</p>
               </div>
 
-              <div className="bg-[#10121a] border border-white/10 rounded-2xl p-4 text-center">
-                <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-1">Yêu thích</p>
-                <p className="text-xl font-black text-rose-400">{favorites.length}</p>
-                <p className="text-[10px] text-zinc-500 mt-0.5">món ăn đã bookmark</p>
+              <div className="bg-[#121620] border border-white/[0.08] rounded-2xl p-4 text-center shadow-lg">
+                <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">Yêu thích</p>
+                <p className="text-xl font-black text-amber-400">{favorites.length}</p>
+                <p className="text-[10px] text-zinc-400 mt-0.5">món ăn đã bookmark</p>
               </div>
             </div>
 
@@ -225,7 +225,7 @@ export function ProfilePage() {
                 onClick={() => setActiveTab("preferences")}
                 className={`pb-3 px-6 font-bold text-xs flex items-center gap-2 border-b-2 transition-all ${
                   activeTab === "preferences"
-                    ? "border-emerald-400 text-emerald-400"
+                    ? "border-amber-400 text-amber-400"
                     : "border-transparent text-zinc-400 hover:text-white"
                 }`}
               >
@@ -237,7 +237,7 @@ export function ProfilePage() {
                 onClick={() => setActiveTab("favorites")}
                 className={`pb-3 px-6 font-bold text-xs flex items-center gap-2 border-b-2 transition-all ${
                   activeTab === "favorites"
-                    ? "border-emerald-400 text-emerald-400"
+                    ? "border-amber-400 text-amber-400"
                     : "border-transparent text-zinc-400 hover:text-white"
                 }`}
               >
@@ -254,11 +254,11 @@ export function ProfilePage() {
                 <motion.div
                   initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-[#10121a] rounded-3xl p-6 md:p-8 border border-white/10 shadow-xl"
+                  className="bg-[#121620] rounded-3xl p-6 md:p-8 border border-white/[0.08] shadow-xl"
                 >
                   <div className="mb-6">
-                    <h2 className="text-base font-bold text-white flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-emerald-400" />
+                    <h2 className="text-base font-bold text-white flex items-center gap-2 font-display">
+                      <Sparkles className="w-4 h-4 text-amber-400" />
                       Chế độ ăn ưu tiên (Diet Modes)
                     </h2>
                     <p className="text-xs text-zinc-400 mt-1">
@@ -277,13 +277,13 @@ export function ProfilePage() {
                           onClick={() => toggleDiet(opt.name)}
                           className={`p-4 rounded-2xl text-left transition-all border flex items-start gap-3.5 ${
                             active
-                              ? "bg-emerald-500/10 border-emerald-500/40 text-white shadow-md shadow-emerald-500/5 ring-1 ring-emerald-500/30"
-                              : "bg-white/[0.02] border-white/5 text-zinc-400 hover:bg-white/5 hover:text-white"
+                              ? "bg-amber-500/15 border-amber-500/40 text-white shadow-md shadow-amber-500/10 ring-1 ring-amber-500/30"
+                              : "bg-[#161B28] border-white/5 text-zinc-400 hover:border-white/15 hover:text-white"
                           }`}
                         >
                           <div
                             className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
-                              active ? "bg-emerald-400 text-black font-bold" : "bg-white/5 text-zinc-400"
+                              active ? "bg-amber-400 text-black font-bold" : "bg-white/5 text-zinc-400"
                             }`}
                           >
                             <Icon className="w-4 h-4" />
@@ -292,7 +292,7 @@ export function ProfilePage() {
                             <div className="flex items-center gap-2">
                               <span className="font-bold text-xs text-white">{opt.label}</span>
                               {active && (
-                                <span className="text-[10px] text-emerald-400 font-bold bg-emerald-500/20 px-2 py-0.2 rounded-full">
+                                <span className="text-[10px] text-amber-400 font-bold bg-amber-500/20 px-2 py-0.2 rounded-full">
                                   ✓ Đang chọn
                                 </span>
                               )}
@@ -310,10 +310,10 @@ export function ProfilePage() {
                   initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 }}
-                  className="bg-[#10121a] rounded-3xl p-6 md:p-8 border border-white/10 shadow-xl"
+                  className="bg-[#121620] rounded-3xl p-6 md:p-8 border border-white/[0.08] shadow-xl"
                 >
                   <div className="mb-6">
-                    <h2 className="text-base font-bold text-white flex items-center gap-2">
+                    <h2 className="text-base font-bold text-white flex items-center gap-2 font-display">
                       <ShieldCheck className="w-4 h-4 text-rose-400" />
                       Danh sách thực phẩm kiêng kỵ / Dị ứng
                     </h2>
@@ -329,21 +329,21 @@ export function ProfilePage() {
                       onChange={(e) => setAllergenInput(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && addAllergen()}
                       placeholder="Nhập thực phẩm cần kiêng (VD: Đậu phộng, Tôm cua, Sữa bò, Trứng...)..."
-                      className="flex-1 bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-xs text-white placeholder-zinc-500 focus:border-emerald-400 outline-none transition-colors"
+                      className="flex-1 bg-[#0E121A] border border-white/10 rounded-2xl px-4 py-3 text-xs text-white placeholder-zinc-500 focus:border-amber-400 outline-none transition-colors"
                     />
                     <button
                       type="button"
                       onClick={addAllergen}
-                      className="px-5 bg-white/10 hover:bg-emerald-400 hover:text-black text-white rounded-2xl text-xs font-bold transition-all flex items-center gap-1.5"
+                      className="px-5 bg-white/10 hover:bg-amber-400 hover:text-black text-white rounded-2xl text-xs font-bold transition-all flex items-center gap-1.5"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Thêm</span>
                     </button>
                   </div>
 
-                  <div className="flex flex-wrap gap-2 min-h-[40px] items-center p-3 rounded-2xl bg-white/[0.02] border border-white/5">
+                  <div className="flex flex-wrap gap-2 min-h-[40px] items-center p-3 rounded-2xl bg-[#0E121A] border border-white/5">
                     {allergens.length === 0 ? (
-                      <span className="text-zinc-600 text-xs italic">
+                      <span className="text-zinc-500 text-xs italic">
                         Chưa có thực phẩm nào bị gắn cờ kiêng kỵ.
                       </span>
                     ) : (
@@ -376,7 +376,7 @@ export function ProfilePage() {
                   <button
                     onClick={handleSave}
                     disabled={isSaving}
-                    className="w-full md:w-auto px-8 py-3.5 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-black font-bold text-xs uppercase tracking-wider transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 hover:scale-105 active:scale-95 disabled:opacity-50"
+                    className="w-full md:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-bold text-xs uppercase tracking-wider transition-all shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 hover:scale-105 active:scale-95 disabled:opacity-50"
                   >
                     {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                     <span>{isSaving ? "Đang lưu cấu hình..." : "Lưu thiết lập dinh dưỡng"}</span>
@@ -389,15 +389,15 @@ export function ProfilePage() {
             {activeTab === "favorites" && (
               <div>
                 {favorites.length === 0 ? (
-                  <div className="text-center py-20 border border-white/10 rounded-3xl bg-[#10121a]">
+                  <div className="text-center py-20 border border-white/[0.08] rounded-3xl bg-[#121620]">
                     <Bookmark className="w-10 h-10 text-zinc-600 mx-auto mb-3" />
-                    <h3 className="text-base font-bold text-white mb-1">Chưa có món ăn yêu thích nào</h3>
+                    <h3 className="text-base font-bold text-white mb-1 font-display">Chưa có món ăn yêu thích nào</h3>
                     <p className="text-xs text-zinc-400 max-w-sm mx-auto mb-6">
                       Khi xem gợi ý hoặc chi tiết món ăn, hãy bấm vào nút <strong>"Yêu thích" ❤️</strong> để lưu món ăn vào bộ sưu tập cá nhân này nhé!
                     </p>
                     <button
                       onClick={() => navigate("/")}
-                      className="px-6 py-2.5 rounded-full bg-emerald-400 text-black font-bold text-xs hover:bg-emerald-300 transition-colors shadow-lg shadow-emerald-500/20"
+                      className="px-6 py-2.5 rounded-full bg-amber-500 text-black font-bold text-xs hover:bg-amber-400 transition-colors shadow-lg shadow-amber-500/20"
                     >
                       Khám phá món ngay
                     </button>
@@ -408,7 +408,7 @@ export function ProfilePage() {
                       <div
                         key={recipe.name}
                         onClick={() => navigate(`/recipe/${recipe.id}`, { state: { recipe } })}
-                        className="bg-[#10121a] border border-white/10 hover:border-emerald-500/40 rounded-3xl overflow-hidden cursor-pointer group transition-all flex flex-col justify-between hover:-translate-y-1"
+                        className="bg-[#121620] border border-white/[0.08] hover:border-amber-500/40 rounded-3xl overflow-hidden cursor-pointer group transition-all flex flex-col justify-between hover:-translate-y-1 shadow-xl"
                       >
                         <div className="relative h-48 w-full">
                           <ImageWithFallback
@@ -416,11 +416,11 @@ export function ProfilePage() {
                             alt={recipe.name}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#10121a] via-transparent to-transparent opacity-90" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#121620] via-transparent to-transparent opacity-90" />
                           
                           <button
                             onClick={(e) => handleRemoveFavorite(recipe.name, e)}
-                            className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 hover:bg-red-500/80 backdrop-blur-md border border-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition-all"
+                            className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 hover:bg-rose-500/80 backdrop-blur-md border border-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition-all"
                             title="Xóa khỏi yêu thích"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -429,7 +429,7 @@ export function ProfilePage() {
 
                         <div className="p-5 flex-1 flex flex-col justify-between">
                           <div>
-                            <h3 className="font-bold text-base text-white group-hover:text-emerald-400 transition-colors mb-2">
+                            <h3 className="font-bold text-base text-white group-hover:text-amber-400 transition-colors mb-2 font-display">
                               {recipe.name}
                             </h3>
 
@@ -439,7 +439,7 @@ export function ProfilePage() {
                                 {recipe.calories} kcal
                               </span>
                               <span className="flex items-center gap-1">
-                                <Clock className="w-3.5 h-3.5 text-emerald-400" />
+                                <Clock className="w-3.5 h-3.5 text-amber-400" />
                                 {recipe.cookTime || recipe.cookingTime || 20} phút
                               </span>
                             </div>
@@ -448,7 +448,7 @@ export function ProfilePage() {
                           <div className="flex items-center gap-2 pt-3 border-t border-white/5">
                             <button
                               onClick={(e) => handleOpenCooking(recipe, e)}
-                              className="flex-1 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-400 hover:text-black border border-emerald-500/30 text-emerald-400 font-bold text-xs flex items-center justify-center gap-1.5 transition-all"
+                              className="flex-1 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-400 hover:text-black border border-amber-500/30 text-amber-400 font-bold text-xs flex items-center justify-center gap-1.5 transition-all"
                             >
                               <ChefHat className="w-3.5 h-3.5" /> Nấu ngay
                             </button>
