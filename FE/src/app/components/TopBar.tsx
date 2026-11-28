@@ -27,21 +27,20 @@ export function TopBar() {
   };
 
   return (
-    <header className="sticky top-0 z-30 w-full h-20 flex items-center justify-between px-8 glass-panel border-b border-white/5">
+    <header className="sticky top-0 z-30 w-full h-20 flex items-center justify-between px-8 bg-[#090a0f]/80 backdrop-blur-md border-b border-white/10">
       <div className="flex-1 max-w-2xl">
         <div className="relative group flex items-center">
-          <Search className="absolute left-4 w-4 h-4 text-zinc-500 group-focus-within:text-white transition-colors" />
+          <Search className="absolute left-4 w-4 h-4 text-zinc-500 group-focus-within:text-amber-400 transition-colors" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={handleSearch}
-            placeholder="Tìm kiếm công thức, nguyên liệu..."
-            className="w-full bg-white/[0.03] border border-white/10 group-focus-within:border-white/30 rounded-full pl-12 pr-16 py-2.5 transition-all outline-none text-sm text-white placeholder:text-zinc-600"
+            placeholder="Tìm kiếm món ăn, mẹo nấu hoặc nguyên liệu (VD: Bò lúc lắc, Canh chua)..."
+            className="w-full bg-[#11131a] border border-white/10 group-focus-within:border-amber-400/50 rounded-full pl-12 pr-16 py-2.5 transition-all outline-none text-xs text-white placeholder:text-zinc-500"
           />
-          <div className="absolute right-2 flex items-center gap-1 px-2 py-1 bg-white/10 rounded-full pointer-events-none">
-            <Command className="w-3 h-3 text-zinc-400" />
-            <span className="text-[10px] text-zinc-400 font-medium">K</span>
+          <div className="absolute right-2.5 flex items-center gap-1 px-2 py-0.5 bg-white/10 rounded-full pointer-events-none text-zinc-400 text-[10px] font-bold">
+            Enter ↵
           </div>
         </div>
       </div>

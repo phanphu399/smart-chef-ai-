@@ -20,7 +20,7 @@ axios.interceptors.response.use(
 
 export function RootLayout() {
   return (
-    <div className="font-sans min-h-screen bg-[#000000] text-white selection:bg-white selection:text-black">
+    <div className="font-sans min-h-screen bg-[#090a0f] text-white selection:bg-amber-400 selection:text-black">
       <Sidebar />
       <div className="ml-64 flex flex-col min-h-screen">
         <TopBar />

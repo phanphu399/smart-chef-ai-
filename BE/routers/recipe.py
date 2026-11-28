@@ -122,6 +122,38 @@ async def generate_recipes(request: RecipeRequest):
 class SearchRequest(BaseModel):
     query: str
 
+class ChefQARequest(BaseModel):
+    recipe_name: str
+    question: str
+    ingredients: List[str] = []
+
+@router.post("/chef-qa")
+async def ask_chef_qa(request: ChefQARequest):
+    if not request.question.strip():
+        raise HTTPException(status_code=400, detail="Vui lòng nhập câu hỏi cho đầu bếp.")
+        
+    prompt = f"""
+    Người dùng đang nấu món "{request.recipe_name}" với các nguyên liệu: {', '.join(request.ingredients) if request.ingredients else 'nguyên liệu thông thường'}.
+    Họ đang có thắc mắc trong bếp: "{request.question}".
+    
+    Bạn là Đầu Bếp Trưởng chuyên nghiệp, am hiểu ẩm thực Việt Nam và mẹo nấu nướng thực chiến.
+    Hãy trả lời thật súc tích (từ 2 đến 4 câu), thực tế, dễ làm theo ngay trong bếp. Đưa ra mẹo thay thế hoặc xử lý thông minh.
+    
+    BẮT BUỘC trả về định dạng JSON:
+    {{
+        "answer": "Nội dung trả lời trực diện, thân thiện và chỉ rõ từng bước xử lý",
+        "pro_tip": "Một mẹo nhỏ đắt giá của đầu bếp (1 câu)"
+    }}
+    Lưu ý: CHỈ TRẢ VỀ JSON THUẦN TÚY.
+    """
+    res = call_groq_json(prompt, system_prompt="Bạn là Bếp Trưởng AI thân thiện, am hiểu mẹo ẩm thực Việt Nam, chỉ trả lời JSON.")
+    if isinstance(res, dict) and "answer" in res:
+        return res
+    return {
+        "answer": "Bạn có thể điều chỉnh lửa nhỏ lại và nếm thử từng chút một để cân bằng vị nhé!",
+        "pro_tip": "Nấu ăn là nghệ thuật nêm nếm linh hoạt."
+    }
+
 @router.post("/search")
 async def search_recipe(request: SearchRequest):
     if not request.query.strip():
