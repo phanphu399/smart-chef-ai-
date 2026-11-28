@@ -150,9 +150,9 @@ export function AboutPage() {
                   <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-6">
                     <Layers className="w-6 h-6" />
                   </div>
-                  <h3 className="text-xl font-bold text-white mb-2">Interactive Smart Kitchen</h3>
+                  <h3 className="text-xl font-bold text-white mb-2">Trải nghiệm Nấu ăn Tương tác</h3>
                   <p className="text-xs text-zinc-400 leading-relaxed mb-6">
-                    Tích hợp Bounding Box overlay tương tác 2 chiều, Tủ lạnh thông minh (Smart Pantry) cho phép chỉnh sửa thực phẩm trước khi nấu, đồng hồ đếm ngược Web Audio và Checklist từng bước nấu ăn.
+                    Tích hợp Bounding Box overlay trực quan trên ảnh, thanh quản lý nguyên liệu cho phép chỉnh sửa trước khi gợi ý, đồng hồ đếm ngược Web Audio và Checklist từng bước nấu ăn tiện lợi.
                   </p>
                 </div>
                 <div className="pt-4 border-t border-white/5 flex items-center gap-2 text-xs font-semibold text-emerald-400">

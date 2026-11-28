@@ -129,7 +129,7 @@ async def detect_ingredients(
             h_pct = round(((xyxy[3] - xyxy[1]) / img_h) * 100, 2)
 
             vi = VI_NAMES.get(name, name)
-            display_label = f"{vi} ({name})" if vi != name else vi
+            display_label = vi
 
             boxes_data.append({
                 "id": f"box_{box_counter}",
@@ -151,13 +151,13 @@ async def detect_ingredients(
     list_detected = []
     for raw_name, conf in detected_map.items():
         vi = VI_NAMES.get(raw_name, raw_name)
-        display_label = f"{vi} ({raw_name})" if vi != raw_name else vi
+        display_label = vi
         details.append({
             "name": display_label,
             "raw": raw_name,
             "confidence": round(conf * 100, 1)
         })
-        list_detected.append(f"{vi} ({raw_name})")
+        list_detected.append(vi)
 
     # Trường hợp không nhận diện được nguyên liệu
     if not list_detected:
