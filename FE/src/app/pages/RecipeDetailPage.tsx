@@ -1,14 +1,17 @@
+import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import { Clock, Flame, Users, ArrowLeft, Activity } from "lucide-react";
+import { Clock, Flame, Users, ArrowLeft, Activity, ChefHat } from "lucide-react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ReactLenis } from "lenis/react";
 import { AnimatedPage } from "../components/AnimatedPage";
 import { ImageWithFallback } from "../components/imgFallBack/ImageWithFallback";
+import { CookingModeModal } from "../components/CookingModeModal";
 
 export function RecipeDetailPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const recipe = location.state?.recipe;
+  const [isCookingModalOpen, setIsCookingModalOpen] = useState(false);
 
   const { scrollYProgress } = useScroll();
   const yImage = useTransform(scrollYProgress, [0, 1], ["0%", "40%"]);
@@ -72,6 +75,12 @@ export function RecipeDetailPage() {
                 <div className="flex items-center gap-2 bg-[#0A0A0A] px-5 py-3 rounded-full border border-white/5">
                   <Users className="w-4 h-4 text-zinc-400" /> <span className="font-semibold text-sm">{recipe.servings || 1} phần</span>
                 </div>
+                <button
+                  onClick={() => setIsCookingModalOpen(true)}
+                  className="flex items-center gap-2 bg-emerald-400 hover:bg-emerald-300 text-black px-6 py-3 rounded-full font-bold text-sm transition-all shadow-lg shadow-emerald-500/20"
+                >
+                  <ChefHat className="w-4 h-4" /> Vào bếp nấu (Cooking Mode)
+                </button>
               </div>
             </motion.div>
 
@@ -129,6 +138,12 @@ export function RecipeDetailPage() {
               </div>
             </div>
           </div>
+
+          <CookingModeModal
+            recipe={recipe}
+            isOpen={isCookingModalOpen}
+            onClose={() => setIsCookingModalOpen(false)}
+          />
         </div>
       </AnimatedPage>
     </ReactLenis>

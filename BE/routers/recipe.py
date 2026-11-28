@@ -1,5 +1,6 @@
 import os
 import json
+import unicodedata
 from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
 from typing import List
@@ -25,6 +26,13 @@ CANDIDATE_MODELS = [
 ]
 
 meal_plans_collection = db.meal_plans
+
+def normalize_name(text: str) -> str:
+    if not text:
+        return ""
+    decomposed = unicodedata.normalize('NFKD', text.lower())
+    without_accents = "".join(c for c in decomposed if not unicodedata.combining(c))
+    return without_accents.replace("đ", "d").replace("Đ", "d").strip()
 
 def call_groq_json(prompt: str, system_prompt: str = "Bạn là đầu bếp AI xuất sắc. Chỉ trả lời bằng định dạng JSON thuần túy.") -> dict:
     """Helper gọi Groq API thử lần lượt các model candidate nếu gặp lỗi."""
@@ -93,7 +101,22 @@ async def generate_recipes(request: RecipeRequest):
     final_prompt = "\n".join(prompt_parts)
     res_data = call_groq_json(final_prompt)
     if isinstance(res_data, dict) and "recipes" in res_data:
-        return {"suggestions": res_data["recipes"]}
+        recipes = res_data["recipes"]
+        # Phân loại nguyên liệu có sẵn vs cần thêm / gia vị
+        user_ings = [normalize_name(i) for i in request.ingredients if i.strip()]
+        for r in recipes:
+            recipe_ings = r.get("ingredients") or []
+            avail = []
+            missing = []
+            for ing in recipe_ings:
+                norm = normalize_name(ing)
+                if any(cand in norm or norm in cand for cand in user_ings):
+                    avail.append(ing)
+                else:
+                    missing.append(ing)
+            r["available_ingredients"] = avail
+            r["missing_ingredients"] = missing
+        return {"suggestions": recipes}
     return {"suggestions": []}
 
 class SearchRequest(BaseModel):

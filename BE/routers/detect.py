@@ -49,7 +49,6 @@ VI_NAMES = {
     "tara baim": "Cá chạch", "telapiya": "Cá rô phi", "tengra": "Cá ngạnh", "tomato": "Cà chua"
 }
 
-# Hình ảnh món ăn phù hợp theo từ khóa
 def get_recipe_image(name: str) -> str:
     name_lower = name.lower()
     if any(k in name_lower for k in ["bò", "beef"]):
@@ -70,7 +69,6 @@ def get_recipe_image(name: str) -> str:
         return "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=600"
     return "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600"
 
-# Đường dẫn model tuyệt đối an toàn
 BASE_DIR = Path(__file__).resolve().parent.parent
 MODEL_PATH = BASE_DIR / "model" / "best.pt"
 model_file = str(MODEL_PATH) if MODEL_PATH.exists() else str(BASE_DIR / "yolov8n.pt")
@@ -107,14 +105,45 @@ async def detect_ingredients(
     if img is None:
         return {"error": "Không thể giải mã hình ảnh tải lên."}
     
-    # Hạ ngưỡng conf xuống 0.25 để nhận diện nhạy hơn và bắt trúng nguyên liệu
+    img_h, img_w = img.shape[:2]
+    
+    # Hạ ngưỡng conf xuống 0.25 để nhận diện nhạy hơn
     results = model(img, conf=0.25)
+    
+    boxes_data = []
     detected_map = {}
+    box_counter = 0
+
     for r in results:
         for box in r.boxes:
+            box_counter += 1
             cls_id = int(box.cls[0])
             conf_val = float(box.conf[0])
             name = model.names[cls_id]
+            xyxy = box.xyxy[0].tolist() # [x1, y1, x2, y2]
+            
+            # Tính phần trăm tọa độ tương đối (0% - 100%) để Frontend vẽ đè cực chuẩn
+            x_pct = round((xyxy[0] / img_w) * 100, 2)
+            y_pct = round((xyxy[1] / img_h) * 100, 2)
+            w_pct = round(((xyxy[2] - xyxy[0]) / img_w) * 100, 2)
+            h_pct = round(((xyxy[3] - xyxy[1]) / img_h) * 100, 2)
+
+            vi = VI_NAMES.get(name, name)
+            display_label = f"{vi} ({name})" if vi != name else vi
+
+            boxes_data.append({
+                "id": f"box_{box_counter}",
+                "name": display_label,
+                "raw": name,
+                "confidence": round(conf_val * 100, 1),
+                "rect": {
+                    "x": x_pct,
+                    "y": y_pct,
+                    "w": w_pct,
+                    "h": h_pct
+                }
+            })
+
             if name not in detected_map or conf_val > detected_map[name]:
                 detected_map[name] = conf_val
                 
@@ -130,19 +159,27 @@ async def detect_ingredients(
         })
         list_detected.append(f"{vi} ({raw_name})")
 
-    # Trường hợp không phát hiện được gì
+    # Trường hợp không nhận diện được nguyên liệu
     if not list_detected:
         suggestions = [{
             "name": "Chưa nhận diện được nguyên liệu",
-            "reason": "Mô hình thị giác máy tính không phát hiện thấy nguyên liệu thực phẩm rõ nét trong ảnh.",
+            "reason": "Mô hình thị giác máy tính chưa phát hiện thấy nguyên liệu thực phẩm rõ nét trong ảnh.",
             "cookingTime": 0,
             "servings": 0,
             "image": "https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=600",
+            "available_ingredients": [],
+            "missing_ingredients": [],
             "ingredients": [],
-            "instructions": ["Vui lòng thử chụp gần hơn, đủ ánh sáng hoặc chọn ảnh nguyên liệu tươi (cà rốt, thịt, trứng, rau...) rõ ràng hơn."],
+            "instructions": ["Vui lòng thử chụp góc gần hơn, đủ ánh sáng hoặc chọn ảnh nguyên liệu tươi (cà rốt, thịt, trứng, rau...) rõ ràng hơn."],
             "nutrition": {"protein": 0, "carbs": 0, "fat": 0}
         }]
-        return {"ingredients": [], "suggestions": suggestions, "details": []}
+        return {
+            "ingredients": [],
+            "suggestions": suggestions,
+            "details": [],
+            "boxes": [],
+            "image_size": {"width": img_w, "height": img_h}
+        }
 
     allergen_names = []
     for a in allergens:
@@ -151,7 +188,7 @@ async def detect_ingredients(
 
     prompt_parts = [
         "BẠN LÀ MỘT BẾP TRƯỞNG CHUYÊN NGHIỆP TẠI VIỆT NAM.",
-        f"Danh sách nguyên liệu nhận diện từ ảnh: {', '.join(list_detected)}.",
+        f"Danh sách nguyên liệu đã có sẵn từ ảnh: {', '.join(list_detected)}.",
         f"Bữa ăn: {meal_time if meal_time else 'Trưa'}.",
         f"Chế độ ăn: {', '.join(diet_modes) if diet_modes else 'Bình thường'}.",
         f"Chất dị ứng CẤM DÙNG: {', '.join(allergen_names) if allergen_names else 'Không có'}."
@@ -159,8 +196,11 @@ async def detect_ingredients(
 
     prompt_parts.append("""
     NHIỆM VỤ:
-    1. Đề xuất từ 2 đến 4 món ăn ngon của Việt Nam có thể chế biến kết hợp từ các nguyên liệu trên (kèm các gia vị cơ bản như muối, tiêu, đường, nước mắm).
-    2. BẮT BUỘC trả về duy nhất định dạng JSON theo cấu trúc sau:
+    1. Đề xuất từ 2 đến 4 món ăn ngon của Việt Nam có thể chế biến dựa trên các nguyên liệu trên.
+    2. Phân loại rõ ràng trong công thức:
+       - 'available_ingredients': Những nguyên liệu NGƯỜI DÙNG ĐÃ CÓ (lấy từ ảnh).
+       - 'missing_ingredients': Những gia vị / nguyên liệu phụ CẦN CHUẨN BỊ THÊM (hành, tỏi, nước mắm, tiêu, dầu ăn...).
+    3. BẮT BUỘC trả về duy nhất định dạng JSON theo cấu trúc sau:
     {
         "recipes": [
             {
@@ -168,7 +208,9 @@ async def detect_ingredients(
                 "reason": "Giải thích tại sao món này phù hợp và dinh dưỡng",
                 "cookingTime": 25,
                 "servings": 2,
-                "ingredients": ["100g cà rốt thái sợi", "200g thịt bò thái mỏng", "gia vị vừa đủ"],
+                "available_ingredients": ["Nguyên liệu đã có 1", "Nguyên liệu đã có 2"],
+                "missing_ingredients": ["Gia vị cần thêm 1", "Gia vị cần thêm 2"],
+                "ingredients": ["100g cà rốt thái sợi", "200g thịt bò thái mỏng", "tỏi phi, nước mắm vừa đủ"],
                 "instructions": ["Bước 1: Sơ chế...", "Bước 2: Nấu..."],
                 "nutrition": { "protein": 20, "carbs": 15, "fat": 8 }
             }
@@ -196,7 +238,6 @@ async def detect_ingredients(
                 res_data = json.loads(res_content)
                 suggestions = res_data.get("recipes", [])
                 if suggestions:
-                    # Gán ảnh minh họa đẹp cho từng món ăn
                     for s in suggestions:
                         if not s.get("image"):
                             s["image"] = get_recipe_image(s.get("name", ""))
@@ -205,7 +246,7 @@ async def detect_ingredients(
                 print(f"[AI] Model {model_id} thất bại: {e}")
                 continue
 
-    # Fallback nếu AI không trả về món nào
+    # Fallback dự phòng
     if not suggestions:
         first_ing = list_detected[0] if list_detected else "Nguyên liệu"
         suggestions = [{
@@ -214,6 +255,8 @@ async def detect_ingredients(
             "cookingTime": 20,
             "servings": 2,
             "image": get_recipe_image(first_ing),
+            "available_ingredients": list_detected,
+            "missing_ingredients": ["Dầu ăn", "Hành tỏi", "Nước mắm, hạt nêm, tiêu"],
             "ingredients": [f"Nguyên liệu chính: {first_ing}", "Tỏi, hành khô phi thơm", "Gia vị: dầu ăn, hạt nêm, tiêu"],
             "instructions": [
                 "Bước 1: Rửa sạch và thái miếng vừa ăn nguyên liệu đã chuẩn bị.",
@@ -223,7 +266,13 @@ async def detect_ingredients(
             "nutrition": {"protein": 15, "carbs": 10, "fat": 6}
         }]
 
-    return {"ingredients": list_detected, "suggestions": suggestions, "details": details}
+    return {
+        "ingredients": list_detected,
+        "suggestions": suggestions,
+        "details": details,
+        "boxes": boxes_data,
+        "image_size": {"width": img_w, "height": img_h}
+    }
 
 @router.post("/save-history")
 async def save_history(
