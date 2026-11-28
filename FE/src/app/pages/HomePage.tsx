@@ -21,7 +21,7 @@ export function HomePage() {
   const streamRef = useRef<MediaStream | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [mealTime, setMealTime] = useState<MealTime>(null);
+  const [mealTime, setMealTime] = useState<MealTime>("Trưa");
   const [userDiet, setUserDiet] = useState<string[]>([]);
   const [userAllergens, setUserAllergens] = useState<string[]>([]);
   const [allergenInput, setAllergenInput] = useState("");
@@ -64,7 +64,9 @@ export function HomePage() {
       setDetectedDetails(res.data.details || []);
       const mappedRecipes = (res.data.suggestions || []).map((r: any, i: number) => ({ id: String(i + 1), name: r.name, reason: r.reason, calories: Math.round(((r.nutrition?.protein||0)*4)+((r.nutrition?.carbs||0)*4)+((r.nutrition?.fat||0)*9)) || r.calories || 0, cookTime: r.cookingTime || 15, image: r.image || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400", ingredientsList: r.ingredients || [], instructions: r.instructions || [], servings: r.servings || 2 }));
       setSuggestedRecipes(mappedRecipes); setShowResults(true);
-      setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 600);
+      setTimeout(() => {
+        document.getElementById("results-section")?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 300);
     } catch (err: any) { if (err.response?.status === 401) { localStorage.removeItem("access_token"); navigate("/auth"); } } finally { setIsProcessing(false); }
   };
 
@@ -187,7 +189,7 @@ export function HomePage() {
                   </div>
                 </div>
 
-                <button onClick={handlePrepareAnalyze} disabled={!imageFile || isProcessing || !mealTime} className="w-full py-5 rounded-full bg-white text-black text-sm font-bold disabled:opacity-30 disabled:cursor-not-allowed hover:scale-[1.02] active:scale-[0.98] transition-transform flex items-center justify-center gap-2">
+                <button onClick={handlePrepareAnalyze} disabled={!imageFile || isProcessing} className="w-full py-5 rounded-full bg-white text-black text-sm font-bold disabled:opacity-30 disabled:cursor-not-allowed hover:scale-[1.02] active:scale-[0.98] transition-transform flex items-center justify-center gap-2">
                   Phân tích dữ liệu <ChevronRight className="w-4 h-4" />
                 </button>
               </motion.div>
@@ -196,19 +198,29 @@ export function HomePage() {
             {/* RESULTS SECTION - CINEMATIC SLIDER EFFECT */}
             <AnimatePresence>
               {showResults && (
-                <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 50 }} className="mt-32">
+                <motion.div id="results-section" initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 50 }} className="mt-24 scroll-mt-20">
                   
-                  <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+                  <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
                     <div>
-                      <h2 className="text-4xl font-bold text-white tracking-tight mb-4">Kết quả đề xuất.</h2>
-                      <div className="flex flex-wrap gap-2">
-                        <span className="px-4 py-2 bg-[#0A0A0A] rounded-full text-xs font-semibold text-zinc-400 border border-white/10">Detect Log:</span>
-                        {detectedDetails.map((item, idx) => (
-                          <span key={idx} className="px-4 py-2 bg-white/5 rounded-full text-xs font-medium text-white border border-white/5 flex items-center gap-2">
-                            {item.name} <span className="text-zinc-500">{item.confidence}%</span>
+                      <h2 className="text-4xl font-bold text-white tracking-tight mb-4">Kết quả đề xuất & nhận diện</h2>
+                      
+                      {detectedDetails.length === 0 ? (
+                        <div className="px-4 py-3 bg-amber-500/10 border border-amber-500/20 text-amber-300 rounded-2xl text-xs flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 shrink-0" />
+                          <span>Chưa nhận diện được nguyên liệu rõ ràng trong ảnh. Hãy thử ảnh chụp góc gần hơn hoặc đủ sáng.</span>
+                        </div>
+                      ) : (
+                        <div className="flex flex-wrap gap-2">
+                          <span className="px-4 py-2 bg-emerald-500/10 rounded-full text-xs font-semibold text-emerald-400 border border-emerald-500/20">
+                            Đã nhận diện ({detectedDetails.length}):
                           </span>
-                        ))}
-                      </div>
+                          {detectedDetails.map((item, idx) => (
+                            <span key={idx} className="px-4 py-2 bg-white/10 rounded-full text-xs font-semibold text-white border border-white/10 flex items-center gap-2 shadow-sm">
+                              {item.name} <span className="text-emerald-400 font-bold">{item.confidence}%</span>
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
 

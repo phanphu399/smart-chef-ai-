@@ -19,8 +19,56 @@ router = APIRouter(tags=["Detection & History"])
 
 GROQ_API_KEY = os.getenv("SECRET_GROQ_API") or os.getenv("GROQ_API_KEY")
 client = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
-MODEL_ID = "llama-3.3-70b-versatile"
-# MODEL_ID = "llama-3.1-8b-instant"
+
+# Danh sách model Groq ưu tiên thử lần lượt để tránh lỗi 404
+CANDIDATE_MODELS = [
+    os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
+    "openai/gpt-oss-20b",
+    "qwen/qwen3.8-27b",
+    "llama-3.3-70b-versatile",
+    "llama-3.1-8b-instant"
+]
+
+# Từ điển Việt hóa 65 nhãn nguyên liệu YOLOv8
+VI_NAMES = {
+    "Apple": "Táo", "Avocado": "Bơ", "Banana": "Chuối", "Basil": "Húng quế", "Beef": "Thịt bò",
+    "Beet": "Củ dền", "Bottle_Gourd": "Bầu", "Bread": "Bánh mì", "Broccoli": "Bông cải xanh",
+    "Cabbage": "Bắp cải", "Carrot": "Cà rốt", "Cauliflower": "Súp lơ", "Celery": "Cần tây",
+    "Chicken": "Thịt gà", "Cucumber": "Dưa leo", "Curry": "Cà ri", "Dill": "Thì là",
+    "Egg": "Trứng", "Eggplant": "Cà tím", "Galunggong": "Cá nục", "Garlic": "Tỏi", "Ginger": "Gừng",
+    "Indian_Mustard": "Cải bẹ xanh", "Lettuce": "Xà lách", "Milkfish": "Cá măng", "Neem": "Lá sầu đâu",
+    "Onion": "Hành tây", "Onion_Leaves": "Hành lá", "Orange": "Cam", "Papaya": "Đu đủ",
+    "Peas": "Đậu Hà Lan", "Pork": "Thịt heo", "Potato": "Khoai tây", "Pumpkin": "Bí đỏ",
+    "Purple Cabbage": "Bắp cải tím", "Sayote": "Su su", "Spinach": "Rau chân vịt",
+    "Tilapia": "Cá rô phi", "Zucchini": "Bí ngòi", "bell_paper": "Ớt chuông", "bitter_melon": "Khổ qua",
+    "boal": "Cá bò", "chapila": "Cá trích", "chicken_thighs": "Đùi gà", "chicken_wings": "Cánh gà",
+    "deshi puti": "Cá đục", "fish": "Cá tươi", "ilish": "Cá mòi", "kal baush": "Cá mè hoa",
+    "koi": "Cá rô đồng", "magur": "Cá trê", "mrigel": "Cá trôi", "pabda": "Cá trèn",
+    "pangas": "Cá tra/basa", "peppermint": "Bạc hà", "puti": "Cá diếc", "rui": "Cá rô",
+    "shol": "Cá lóc", "shor puti": "Cá mè vinh", "strawberry": "Dâu tây", "taki": "Cá tràu",
+    "tara baim": "Cá chạch", "telapiya": "Cá rô phi", "tengra": "Cá ngạnh", "tomato": "Cà chua"
+}
+
+# Hình ảnh món ăn phù hợp theo từ khóa
+def get_recipe_image(name: str) -> str:
+    name_lower = name.lower()
+    if any(k in name_lower for k in ["bò", "beef"]):
+        return "https://images.unsplash.com/photo-1544025162-d76694265947?w=600"
+    if any(k in name_lower for k in ["gà", "chicken"]):
+        return "https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=600"
+    if any(k in name_lower for k in ["heo", "lợn", "pork"]):
+        return "https://images.unsplash.com/photo-1544025162-d76694265947?w=600"
+    if any(k in name_lower for k in ["cá", "fish", "hải sản"]):
+        return "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=600"
+    if any(k in name_lower for k in ["trứng", "egg"]):
+        return "https://images.unsplash.com/photo-1525351484163-7529414344d8?w=600"
+    if any(k in name_lower for k in ["canh", "soup", "súp"]):
+        return "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=600"
+    if any(k in name_lower for k in ["xào", "chiên", "stir"]):
+        return "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=600"
+    if any(k in name_lower for k in ["chay", "salad", "rau"]):
+        return "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=600"
+    return "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600"
 
 # Đường dẫn model tuyệt đối an toàn
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -56,7 +104,11 @@ async def detect_ingredients(
     np_img = np.frombuffer(contents, np.uint8)
     img = cv2.imdecode(np_img, cv2.IMREAD_COLOR)
     
-    results = model(img, conf=0.5)
+    if img is None:
+        return {"error": "Không thể giải mã hình ảnh tải lên."}
+    
+    # Hạ ngưỡng conf xuống 0.25 để nhận diện nhạy hơn và bắt trúng nguyên liệu
+    results = model(img, conf=0.25)
     detected_map = {}
     for r in results:
         for box in r.boxes:
@@ -66,92 +118,111 @@ async def detect_ingredients(
             if name not in detected_map or conf_val > detected_map[name]:
                 detected_map[name] = conf_val
                 
-    details = [{"name": name, "confidence": round(conf * 100, 2)} for name, conf in detected_map.items()]
-    list_detected = list(detected_map.keys())
+    details = []
+    list_detected = []
+    for raw_name, conf in detected_map.items():
+        vi = VI_NAMES.get(raw_name, raw_name)
+        display_label = f"{vi} ({raw_name})" if vi != raw_name else vi
+        details.append({
+            "name": display_label,
+            "raw": raw_name,
+            "confidence": round(conf * 100, 1)
+        })
+        list_detected.append(f"{vi} ({raw_name})")
+
+    # Trường hợp không phát hiện được gì
+    if not list_detected:
+        suggestions = [{
+            "name": "Chưa nhận diện được nguyên liệu",
+            "reason": "Mô hình thị giác máy tính không phát hiện thấy nguyên liệu thực phẩm rõ nét trong ảnh.",
+            "cookingTime": 0,
+            "servings": 0,
+            "image": "https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=600",
+            "ingredients": [],
+            "instructions": ["Vui lòng thử chụp gần hơn, đủ ánh sáng hoặc chọn ảnh nguyên liệu tươi (cà rốt, thịt, trứng, rau...) rõ ràng hơn."],
+            "nutrition": {"protein": 0, "carbs": 0, "fat": 0}
+        }]
+        return {"ingredients": [], "suggestions": suggestions, "details": []}
+
+    allergen_names = []
+    for a in allergens:
+        if isinstance(a, str): allergen_names.append(a)
+        elif isinstance(a, dict) and "name" in a: allergen_names.append(a.get("name"))
+
+    prompt_parts = [
+        "BẠN LÀ MỘT BẾP TRƯỞNG CHUYÊN NGHIỆP TẠI VIỆT NAM.",
+        f"Danh sách nguyên liệu nhận diện từ ảnh: {', '.join(list_detected)}.",
+        f"Bữa ăn: {meal_time if meal_time else 'Trưa'}.",
+        f"Chế độ ăn: {', '.join(diet_modes) if diet_modes else 'Bình thường'}.",
+        f"Chất dị ứng CẤM DÙNG: {', '.join(allergen_names) if allergen_names else 'Không có'}."
+    ]
+
+    prompt_parts.append("""
+    NHIỆM VỤ:
+    1. Đề xuất từ 2 đến 4 món ăn ngon của Việt Nam có thể chế biến kết hợp từ các nguyên liệu trên (kèm các gia vị cơ bản như muối, tiêu, đường, nước mắm).
+    2. BẮT BUỘC trả về duy nhất định dạng JSON theo cấu trúc sau:
+    {
+        "recipes": [
+            {
+                "name": "Tên món ăn (Tiếng Việt)",
+                "reason": "Giải thích tại sao món này phù hợp và dinh dưỡng",
+                "cookingTime": 25,
+                "servings": 2,
+                "ingredients": ["100g cà rốt thái sợi", "200g thịt bò thái mỏng", "gia vị vừa đủ"],
+                "instructions": ["Bước 1: Sơ chế...", "Bước 2: Nấu..."],
+                "nutrition": { "protein": 20, "carbs": 15, "fat": 8 }
+            }
+        ]
+    }
+    Lưu ý: CHỈ TRẢ VỀ JSON THUẦN TÚY, KHÔNG VIẾT BẤT KỲ LỜI DẪN NÀO KHÁC.
+    """)
+    
+    final_prompt = "\n".join(prompt_parts)
     suggestions = []
 
-    if list_detected:
-        allergen_names = []
-        for a in allergens:
-            if isinstance(a, str): allergen_names.append(a)
-            elif isinstance(a, dict) and "name" in a: allergen_names.append(a.get("name"))
+    if client:
+        for model_id in CANDIDATE_MODELS:
+            try:
+                chat_completion = client.chat.completions.create(
+                    messages=[
+                        {"role": "system", "content": "Bạn là đầu bếp AI xuất sắc. Bạn chỉ phản hồi bằng định dạng JSON thuần túy theo yêu cầu."},
+                        {"role": "user", "content": final_prompt}
+                    ],
+                    model=model_id, 
+                    response_format={"type": "json_object"},
+                    temperature=0.3
+                )
+                res_content = chat_completion.choices[0].message.content
+                res_data = json.loads(res_content)
+                suggestions = res_data.get("recipes", [])
+                if suggestions:
+                    # Gán ảnh minh họa đẹp cho từng món ăn
+                    for s in suggestions:
+                        if not s.get("image"):
+                            s["image"] = get_recipe_image(s.get("name", ""))
+                    break
+            except Exception as e:
+                print(f"[AI] Model {model_id} thất bại: {e}")
+                continue
 
-        # XÂY DỰNG PROMPT VỚI ĐIỀU KIỆN KIỂM TRA CHẶT CHẼ
-        prompt_parts = [
-            "BẠN LÀ MỘT BẾP TRƯỞNG CHUYÊN NGHIỆP.",
-            f"Nguyên liệu nhận diện được (Tiếng Anh/Việt): {', '.join(list_detected)}.",
-            f"Buổi ăn: {meal_time if meal_time else 'Không xác định'}.",
-            f"Chế độ ăn: {', '.join(diet_modes) if diet_modes else 'Bình thường'}.",
-            f"Danh sách dị ứng TUYỆT ĐỐI KHÔNG DÙNG: {', '.join(allergen_names) if allergen_names else 'Không có'}."
-        ]
+    # Fallback nếu AI không trả về món nào
+    if not suggestions:
+        first_ing = list_detected[0] if list_detected else "Nguyên liệu"
+        suggestions = [{
+            "name": f"Món xào dinh dưỡng với {first_ing}",
+            "reason": f"Món ăn đơn giản dễ nấu kết hợp từ {first_ing} giúp bổ sung năng lượng nhanh chóng.",
+            "cookingTime": 20,
+            "servings": 2,
+            "image": get_recipe_image(first_ing),
+            "ingredients": [f"Nguyên liệu chính: {first_ing}", "Tỏi, hành khô phi thơm", "Gia vị: dầu ăn, hạt nêm, tiêu"],
+            "instructions": [
+                "Bước 1: Rửa sạch và thái miếng vừa ăn nguyên liệu đã chuẩn bị.",
+                "Bước 2: Bắc chảo nóng, phi thơm hành tỏi và cho nguyên liệu vào xào chín tới.",
+                "Bước 3: Nêm nếm gia vị vừa khẩu vị, rắc tiêu và thưởng thức nóng."
+            ],
+            "nutrition": {"protein": 15, "carbs": 10, "fat": 6}
+        }]
 
-        prompt_parts.append("""
-        NHIỆM VỤ:
-        1. Dịch nguyên liệu nhận diện sang tiếng Việt.
-        2. Kiểm tra: Nếu nguyên liệu nhận diện nằm trong danh sách DỊ ỨNG, hoặc không thể kết hợp để nấu thành bất kỳ món ăn Việt Nam có thật nào, hãy trả về kết quả là mảng 'recipes' rỗng [].
-        3. KHÔNG ĐƯỢC tự bịa ra nguyên liệu không có trong ảnh để cố nấu món khác.
-        4. KHÔNG ĐƯỢC trả về dữ liệu ảo nếu không tìm thấy món phù hợp.
-
-        ĐỊNH DẠNG TRẢ VỀ JSON DUY NHẤT:
-        {
-            "recipes": [
-                {
-                    "name": "Tên món (Tiếng Việt)", 
-                    "reason": "Giải thích logic sự phù hợp", 
-                    "cookingTime": 30,
-                    "servings": 2,
-                    "ingredients": ["định lượng + tên"], 
-                    "instructions": ["Bước 1", "Bước 2"],
-                    "nutrition": { "protein": 20, "carbs": 10, "fat": 5 }
-                }
-            ]
-        }
-        Lưu ý: Nếu không có món phù hợp, trả về {"recipes": []}.
-        """)
-        
-        final_prompt = "\n".join(prompt_parts)
-
-        try:
-            if not client:
-                raise Exception("Chưa cấu hình API Key cho Groq (SECRET_GROQ_API trong file .env).")
-            chat_completion = client.chat.completions.create(
-                messages=[
-                    {"role": "system", "content": "Bạn là đầu bếp trung thực. Nếu không thể nấu món từ nguyên liệu được cho hoặc vi phạm dị ứng, trả về mảng recipes rỗng. Tuyệt đối không bịa đặt."},
-                    {"role": "user", "content": final_prompt}
-                ],
-                model=MODEL_ID, 
-                response_format={"type": "json_object"},
-                temperature=0.1 # Giảm xuống mức cực thấp để AI bớt "sáng tạo" lung tung
-            )
-            res_content = chat_completion.choices[0].message.content
-            res_data = json.loads(res_content)
-            
-            # Lấy danh sách recipes
-            suggestions = res_data.get("recipes", [])
-
-            # Nếu AI trả về mảng rỗng, ta có thể gửi thông báo cụ thể cho User
-            if len(suggestions) == 0:
-                suggestions = [{
-                    "name": "Không tìm thấy món phù hợp",
-                    "reason": "Nguyên liệu bị xung đột với danh sách dị ứng hoặc không đủ để tạo thành món ăn.",
-                    "cookingTime": 0,
-                    "servings": 0,
-                    "ingredients": [],
-                    "instructions": ["Vui lòng thử lại với nguyên liệu khác hoặc kiểm tra lại danh sách dị ứng của bạn."],
-                    "nutrition": {"protein": 0, "carbs": 0, "fat": 0}
-                }]
-
-        except Exception as e:
-            print(f"Lỗi AI: {e}")
-            suggestions = [{
-                "name": "Lỗi xử lý AI", 
-                "reason": "Không thể kết nối với trí tuệ nhân tạo lúc này.",
-                "cookingTime": 0, "servings": 0,
-                "ingredients": list_detected, 
-                "instructions": ["Vui lòng thử lại sau vài phút."],
-                "nutrition": { "protein": 0, "carbs": 0, "fat": 0 }
-            }]
-            
     return {"ingredients": list_detected, "suggestions": suggestions, "details": details}
 
 @router.post("/save-history")
@@ -171,7 +242,6 @@ async def save_history(
     }
     await history_collection.insert_one(history_record)
     
-    # Logic giới hạn 30 bản ghi cho mỗi User
     cursor = history_collection.find({"user_id": user_id_str}).sort("timestamp", -1)
     all_history = await cursor.to_list(length=100)
     if len(all_history) > 30:
