@@ -308,3 +308,15 @@ async def get_my_history(current_user: dict = Depends(get_current_user)):
     for item in history_list:
         item["_id"] = str(item["_id"])
     return {"history": history_list}
+
+@router.delete("/history/{history_id}")
+async def delete_history_item(history_id: str, current_user: dict = Depends(get_current_user)):
+    user_id_str = str(current_user["_id"])
+    await history_collection.delete_one({"_id": history_id, "user_id": user_id_str})
+    return {"message": "Đã xóa bản ghi lịch sử thành công."}
+
+@router.delete("/history")
+async def clear_all_history(current_user: dict = Depends(get_current_user)):
+    user_id_str = str(current_user["_id"])
+    await history_collection.delete_many({"user_id": user_id_str})
+    return {"message": "Đã dọn sạch toàn bộ lịch sử."}

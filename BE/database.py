@@ -137,6 +137,23 @@ class LocalCollection:
                 matched.append(item)
         return LocalCursor(matched)
 
+    async def delete_one(self, filter_dict):
+        async with self.lock:
+            data = self._read_data()
+            items = data.get(self.name, [])
+            for i, item in enumerate(items):
+                match = True
+                for k, v in filter_dict.items():
+                    if str(item.get(k)) != str(v):
+                        match = False
+                        break
+                if match:
+                    del items[i]
+                    data[self.name] = items
+                    self._write_data(data)
+                    return True
+            return False
+
     async def delete_many(self, filter_dict):
         async with self.lock:
             data = self._read_data()
@@ -147,7 +164,7 @@ class LocalCollection:
                 for k, v in filter_dict.items():
                     if isinstance(v, dict):
                         continue
-                    if item.get(k) != v:
+                    if str(item.get(k)) != str(v):
                         match = False
                         break
                 if not match:
