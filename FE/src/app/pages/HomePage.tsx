@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, Link } from "react-router";
 import api from "../../service/api";
 import {
   Upload,
@@ -9,7 +9,6 @@ import {
   X,
   Plus,
   ImagePlus,
-  ChevronRight,
   Eye,
   EyeOff,
   Sparkles,
@@ -17,14 +16,15 @@ import {
   ChefHat,
   CheckCircle2,
   Users,
-  AlertCircle
+  Search,
+  PenTool,
+  SlidersHorizontal,
+  ChevronRight
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ReactLenis } from "lenis/react";
 import { AnimatedPage } from "../components/AnimatedPage";
 import { CookingModeModal } from "../components/CookingModeModal";
-
-type MealTime = "Sáng" | "Trưa" | "Tối";
 
 interface BoundingBox {
   id?: string;
@@ -39,9 +39,18 @@ interface BoundingBox {
   };
 }
 
+const QUICK_STAPLES = [
+  "Thịt bò", "Thịt heo", "Thịt gà", "Trứng gà", "Cà chua",
+  "Hành tây", "Đậu hũ", "Tôm tươi", "Nấm rơm", "Cà rốt", "Khoai tây", "Hành lá"
+];
+
 export function HomePage() {
   const navigate = useNavigate();
 
+  // Mode: 'image' (YOLOv8 vision) or 'text' (manual input)
+  const [inputMode, setInputMode] = useState<"image" | "text">("image");
+
+  // Image scan state
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -52,20 +61,21 @@ export function HomePage() {
   const streamRef = useRef<MediaStream | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [mealTime, setMealTime] = useState<MealTime>("Trưa");
+  // Text input state
+  const [manualInput, setManualInput] = useState("");
+  const [manualIngredients, setManualIngredients] = useState<string[]>([]);
+
+  // User profile preferences (auto applied without annoying modals)
   const [userDiet, setUserDiet] = useState<string[]>([]);
   const [userAllergens, setUserAllergens] = useState<string[]>([]);
-  const [allergenInput, setAllergenInput] = useState("");
 
+  // Results state
   const [showResults, setShowResults] = useState(false);
   const [suggestedRecipes, setSuggestedRecipes] = useState<any[]>([]);
-  const [detectedDetails, setDetectedDetails] = useState<any[]>([]);
-
-  // Bounding box overlay & ingredients management
   const [detectedBoxes, setDetectedBoxes] = useState<BoundingBox[]>([]);
   const [showBoxes, setShowBoxes] = useState<boolean>(true);
   const [hoveredBoxIndex, setHoveredBoxIndex] = useState<number | null>(null);
-  const [pantryIngredients, setPantryIngredients] = useState<string[]>([]);
+  const [currentIngredients, setCurrentIngredients] = useState<string[]>([]);
   const [newIngredientInput, setNewIngredientInput] = useState("");
   const [isRegenerating, setIsRegenerating] = useState(false);
 
@@ -86,6 +96,7 @@ export function HomePage() {
     fetchProfile();
   }, []);
 
+  // Camera handlers
   const startWebcam = async () => {
     setIsWebcamActive(true);
     setUploadedImage(null);
@@ -158,8 +169,8 @@ export function HomePage() {
     if (file) processFile(file);
   };
 
-  // Run analysis with YOLOv8 & Groq AI
-  const runAnalysis = async () => {
+  // Run YOLOv8 image analysis
+  const handleAnalyzeImage = async () => {
     if (!imageFile) return;
 
     if (!localStorage.getItem("access_token")) {
@@ -168,7 +179,7 @@ export function HomePage() {
     }
 
     setIsProcessing(true);
-    const requestData = { mealTime, dietModes: userDiet, allergens: userAllergens };
+    const requestData = { mealTime: "Trưa", dietModes: userDiet, allergens: userAllergens };
     const formData = new FormData();
     formData.append("file", imageFile);
     formData.append("data", JSON.stringify(requestData));
@@ -182,9 +193,8 @@ export function HomePage() {
       const boxes: BoundingBox[] = res.data.boxes || [];
       const rawIngredients: string[] = res.data.ingredients || details.map((d: any) => d.name);
 
-      setDetectedDetails(details);
       setDetectedBoxes(boxes);
-      setPantryIngredients(rawIngredients);
+      setCurrentIngredients(rawIngredients);
 
       const mappedRecipes = (res.data.suggestions || []).map((r: any, i: number) => ({
         id: String(i + 1),
@@ -226,28 +236,100 @@ export function HomePage() {
     }
   };
 
-  // Pantry: Add item
-  const handleAddPantryItem = () => {
+  // Run text ingredients analysis
+  const handleAnalyzeText = async () => {
+    if (manualIngredients.length === 0) return;
+
+    if (!localStorage.getItem("access_token")) {
+      navigate("/auth");
+      return;
+    }
+
+    setIsProcessing(true);
+    try {
+      const res = await api.post('/recipe/generate', {
+        ingredients: manualIngredients,
+        dietModes: userDiet,
+        allergens: userAllergens,
+      });
+
+      setCurrentIngredients(manualIngredients);
+      setDetectedBoxes([]);
+
+      const mappedRecipes = (res.data.suggestions || []).map((r: any, i: number) => ({
+        id: String(i + 1),
+        name: r.name,
+        reason: r.reason,
+        calories:
+          Math.round(
+            (r.nutrition?.protein || 0) * 4 +
+              (r.nutrition?.carbs || 0) * 4 +
+              (r.nutrition?.fat || 0) * 9
+          ) ||
+          r.calories ||
+          250,
+        protein: r.nutrition?.protein || 15,
+        carbs: r.nutrition?.carbs || 25,
+        fat: r.nutrition?.fat || 8,
+        cookTime: r.cookingTime || 15,
+        image: r.image || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400",
+        ingredientsList: r.ingredients || [],
+        available_ingredients: r.available_ingredients || [],
+        missing_ingredients: r.missing_ingredients || [],
+        instructions: r.instructions || [],
+        servings: r.servings || 2,
+      }));
+
+      setSuggestedRecipes(mappedRecipes);
+      setShowResults(true);
+
+      setTimeout(() => {
+        document.getElementById("results-section")?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 300);
+    } catch (err) {
+      console.error("Lỗi gợi ý món:", err);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  // Quick manual chips toggle
+  const toggleQuickStaple = (item: string) => {
+    if (manualIngredients.includes(item)) {
+      setManualIngredients(manualIngredients.filter((i) => i !== item));
+    } else {
+      setManualIngredients([...manualIngredients, item]);
+    }
+  };
+
+  const addManualItem = () => {
+    const val = manualInput.trim();
+    if (val && !manualIngredients.includes(val)) {
+      setManualIngredients([...manualIngredients, val]);
+    }
+    setManualInput("");
+  };
+
+  // Modify active ingredient chips in result
+  const handleAddCustomIngredient = () => {
     const val = newIngredientInput.trim();
     if (!val) return;
-    if (!pantryIngredients.some((i) => i.toLowerCase() === val.toLowerCase())) {
-      setPantryIngredients([...pantryIngredients, val]);
+    if (!currentIngredients.some((i) => i.toLowerCase() === val.toLowerCase())) {
+      setCurrentIngredients([...currentIngredients, val]);
     }
     setNewIngredientInput("");
   };
 
-  // Pantry: Remove item
-  const handleRemovePantryItem = (idx: number) => {
-    setPantryIngredients(pantryIngredients.filter((_, i) => i !== idx));
+  const handleRemoveIngredient = (idx: number) => {
+    setCurrentIngredients(currentIngredients.filter((_, i) => i !== idx));
   };
 
-  // Pantry: Re-generate recipes based on current ingredients list
-  const handleRegenerateRecipes = async () => {
-    if (pantryIngredients.length === 0) return;
+  const handleRegenerateFromIngredients = async () => {
+    if (currentIngredients.length === 0) return;
     setIsRegenerating(true);
     try {
       const res = await api.post('/recipe/generate', {
-        ingredients: pantryIngredients,
+        ingredients: currentIngredients,
         dietModes: userDiet,
         allergens: userAllergens,
       });
@@ -298,8 +380,8 @@ export function HomePage() {
         await api.post(
           '/save-history',
           {
-            input_data: { mealTime, dietModes: userDiet, allergens: userAllergens },
-            detected_ingredients: pantryIngredients.length > 0 ? pantryIngredients : detectedDetails.map((d) => d.name),
+            input_data: { dietModes: userDiet, allergens: userAllergens },
+            detected_ingredients: currentIngredients,
             selected_recipe: recipe,
           },
           {
@@ -313,296 +395,331 @@ export function HomePage() {
     navigate(`/recipe/${recipe.id}`, { state: { recipe } });
   };
 
-  const toggleDiet = (mode: string) =>
-    setUserDiet((p) => (p.includes(mode) ? p.filter((m) => m !== mode) : [...p, mode]));
-  const addAllergen = () => {
-    if (allergenInput.trim() && !userAllergens.includes(allergenInput.trim())) {
-      setUserAllergens([...userAllergens, allergenInput.trim()]);
-    }
-    setAllergenInput("");
-  };
-
-  const mealTimes: MealTime[] = ["Sáng", "Trưa", "Tối"];
-  const dietOptions = ["Gym", "Giảm cân", "Ăn lành mạnh", "Ăn chay"];
-
   return (
     <ReactLenis root>
       <AnimatedPage>
         <div className="min-h-screen bg-[#090a0f] text-white selection:bg-amber-400 selection:text-black font-sans pb-32">
           
-          <div className="max-w-5xl mx-auto pt-12 px-6">
+          <div className="max-w-4xl mx-auto pt-10 px-6">
             
             {/* Header / Hero */}
-            <div className="mb-10 text-center">
+            <div className="mb-8 text-center">
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2 block">
-                Mô hình thị giác máy tính YOLOv8 • 65 Nhóm thực phẩm
+                YOLOv8 Computer Vision • 65 Nhóm thực phẩm
               </span>
-              <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white mb-3">
+              <h1 className="text-3xl md:text-5xl font-black tracking-tight text-white mb-3">
                 Nhận diện thực phẩm & Gợi ý món ăn
               </h1>
-              <p className="text-sm text-zinc-400 max-w-2xl mx-auto leading-relaxed">
-                Tải lên ảnh chụp các nguyên liệu thực phẩm (thịt, cá, rau, củ, quả...). Hệ thống AI sẽ nhận diện các thành phần và gợi ý công thức chế biến phù hợp nhất.
+              <p className="text-sm text-zinc-400 max-w-xl mx-auto leading-relaxed">
+                Chụp ảnh hoặc nhập nguyên liệu thực phẩm bạn có. Hệ thống AI sẽ phân tích và đề xuất ngay các món ăn thơm ngon, chuẩn vị.
               </p>
+
+              {/* Profile Preferences summary badge (clean & unobtrusive) */}
+              {(userDiet.length > 0 || userAllergens.length > 0) && (
+                <div className="mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-zinc-400">
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>
+                    Đang áp dụng:{" "}
+                    <strong className="text-white">
+                      {[...userDiet, ...userAllergens.map((a) => `Kiêng ${a}`)].join(", ")}
+                    </strong>
+                  </span>
+                  <Link to="/profile" className="text-emerald-400 hover:underline ml-1">
+                    Sửa
+                  </Link>
+                </div>
+              )}
             </div>
 
-            {/* Main Interactive Grid */}
-            <div className="grid lg:grid-cols-12 gap-6 items-start">
-              
-              {/* Left Column: Image Canvas & Upload Box */}
-              <div className="lg:col-span-8 space-y-4">
-                <div
-                  onDragOver={handleDragOver}
-                  onDragLeave={handleDragLeave}
-                  onDrop={handleDrop}
-                  className={`relative min-h-[380px] rounded-3xl border flex flex-col items-center justify-center transition-all ${
-                    isDragging
-                      ? "border-emerald-400 bg-emerald-500/10 scale-[0.99]"
-                      : "border-white/10 bg-[#0e1017] hover:border-white/20"
+            {/* Input Mode Tabs */}
+            <div className="flex justify-center mb-6">
+              <div className="p-1 bg-[#12141c] border border-white/10 rounded-2xl flex gap-1">
+                <button
+                  onClick={() => setInputMode("image")}
+                  className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+                    inputMode === "image"
+                      ? "bg-emerald-400 text-black shadow-md shadow-emerald-500/20"
+                      : "text-zinc-400 hover:text-white"
                   }`}
                 >
-                  {isProcessing && (
-                    <div className="absolute inset-0 bg-black/85 backdrop-blur-sm rounded-3xl flex flex-col items-center justify-center z-50 p-6 text-center">
-                      <div className="w-12 h-12 border-3 border-zinc-700 border-t-emerald-400 rounded-full animate-spin mb-4" />
-                      <p className="text-xs font-bold uppercase tracking-wider text-emerald-300 animate-pulse">
-                        Đang phân tích hình ảnh qua YOLOv8...
-                      </p>
-                      <p className="text-xs text-zinc-500 mt-1">Đang nhận diện các nhóm thực phẩm và tổng hợp công thức</p>
-                    </div>
-                  )}
-
-                  {isWebcamActive ? (
-                    <div className="absolute inset-0 bg-black rounded-3xl overflow-hidden">
-                      <video ref={videoRef} autoPlay playsInline className="w-full h-full object-cover scale-x-[-1]" />
-                      <div className="absolute bottom-6 left-0 w-full flex justify-center gap-3 z-10">
-                        <button
-                          onClick={capturePhoto}
-                          className="px-6 py-2.5 bg-emerald-400 text-black rounded-full text-xs font-bold hover:scale-105 transition-transform"
-                        >
-                          Chụp ảnh
-                        </button>
-                        <button
-                          onClick={stopWebcam}
-                          className="px-6 py-2.5 bg-black/60 text-white border border-white/20 rounded-full text-xs font-semibold backdrop-blur-md hover:bg-white/10 transition-colors"
-                        >
-                          Hủy
-                        </button>
-                      </div>
-                    </div>
-                  ) : uploadedImage ? (
-                    <div className="relative w-full h-full p-4 flex flex-col items-center justify-center">
-                      
-                      {/* Image Preview Container with Exact Bounding Boxes */}
-                      <div className="relative inline-block max-w-full max-h-[360px] rounded-2xl overflow-visible shadow-2xl border border-white/10">
-                        <img
-                          src={uploadedImage}
-                          alt="Uploaded Ingredients"
-                          className="max-h-[360px] max-w-full w-auto h-auto object-contain rounded-2xl block"
-                        />
-
-                        {/* Bounding Box Layer */}
-                        {showBoxes && detectedBoxes.length > 0 && (
-                          <div className="absolute inset-0 pointer-events-none">
-                            {detectedBoxes.map((box, idx) => {
-                              const isHovered = hoveredBoxIndex === idx;
-                              return (
-                                <div
-                                  key={idx}
-                                  onMouseEnter={() => setHoveredBoxIndex(idx)}
-                                  onMouseLeave={() => setHoveredBoxIndex(null)}
-                                  className={`absolute pointer-events-auto rounded-lg transition-all cursor-pointer ${
-                                    isHovered
-                                      ? "border-2 border-emerald-300 bg-emerald-400/30 ring-2 ring-emerald-400/50 scale-[1.01] z-30"
-                                      : "border-2 border-emerald-400 bg-emerald-500/15 hover:border-emerald-300 hover:bg-emerald-400/25 z-10"
-                                  }`}
-                                  style={{
-                                    left: `${box.rect.x}%`,
-                                    top: `${box.rect.y}%`,
-                                    width: `${box.rect.w}%`,
-                                    height: `${box.rect.h}%`,
-                                  }}
-                                >
-                                  <div className="absolute -top-6 left-0 bg-emerald-500 text-black font-extrabold text-[11px] px-2 py-0.5 rounded shadow whitespace-nowrap flex items-center gap-1 z-40">
-                                    <span>{box.name}</span>
-                                    <span className="text-[10px] opacity-80">{box.confidence}%</span>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Controls Below Image */}
-                      <div className="mt-4 flex items-center gap-3">
-                        {detectedBoxes.length > 0 && (
-                          <button
-                            onClick={() => setShowBoxes(!showBoxes)}
-                            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border flex items-center gap-1.5 transition-colors ${
-                              showBoxes
-                                ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
-                                : "bg-white/5 border-white/10 text-zinc-400 hover:text-white"
-                            }`}
-                          >
-                            {showBoxes ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                            <span>{showBoxes ? "Hiện khung" : "Ẩn khung"}</span>
-                            <span className="px-1.5 py-0.2 bg-white/10 rounded-full text-[10px] font-bold">
-                              {detectedBoxes.length}
-                            </span>
-                          </button>
-                        )}
-
-                        <button
-                          onClick={() => {
-                            setUploadedImage(null);
-                            setImageFile(null);
-                            setDetectedBoxes([]);
-                            setShowResults(false);
-                          }}
-                          className="px-4 py-1.5 bg-white/10 hover:bg-white/20 border border-white/10 text-white rounded-full font-semibold text-xs transition-colors flex items-center gap-1.5"
-                        >
-                          <X className="w-3.5 h-3.5" /> Chọn ảnh khác
-                        </button>
-                      </div>
-
-                    </div>
-                  ) : (
-                    <div className="flex flex-col items-center text-center p-8">
-                      <div
-                        className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4 transition-colors ${
-                          isDragging ? "bg-emerald-400 text-black" : "bg-white/5 border border-white/10 text-zinc-400"
-                        }`}
-                      >
-                        <ImagePlus className="w-6 h-6" />
-                      </div>
-                      
-                      <h3 className="text-lg font-bold text-white mb-1">Kéo thả ảnh nguyên liệu vào đây</h3>
-                      <p className="text-xs text-zinc-400 mb-6 max-w-sm leading-relaxed">
-                        Chụp ảnh nguyên liệu tươi (thịt, cá, rau, trứng...) trên bàn bếp hoặc trong đĩa (JPG, PNG, WEBP)
-                      </p>
-
-                      <div className="flex gap-3">
-                        <input
-                          ref={fileInputRef}
-                          type="file"
-                          accept="image/*"
-                          onChange={handleFileUpload}
-                          className="hidden"
-                        />
-                        <button
-                          onClick={() => fileInputRef.current?.click()}
-                          className="px-5 py-2.5 bg-white text-black rounded-full text-xs font-bold hover:bg-zinc-200 transition-colors shadow-md"
-                        >
-                          Tải ảnh từ máy
-                        </button>
-                        <button
-                          onClick={startWebcam}
-                          className="px-5 py-2.5 bg-[#141720] border border-white/10 text-white rounded-full text-xs font-semibold hover:bg-white/10 transition-colors flex items-center gap-1.5"
-                        >
-                          <Camera className="w-3.5 h-3.5" /> Mở Camera
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
+                  <Camera className="w-4 h-4" />
+                  <span>Quét từ hình ảnh (YOLOv8)</span>
+                </button>
+                <button
+                  onClick={() => setInputMode("text")}
+                  className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+                    inputMode === "text"
+                      ? "bg-emerald-400 text-black shadow-md shadow-emerald-500/20"
+                      : "text-zinc-400 hover:text-white"
+                  }`}
+                >
+                  <PenTool className="w-4 h-4" />
+                  <span>Nhập nguyên liệu thủ công</span>
+                </button>
               </div>
+            </div>
 
-              {/* Right Column: Parameters & Execution */}
-              <div className="lg:col-span-4 bg-[#0e1017] rounded-3xl p-6 border border-white/10 flex flex-col justify-between space-y-6">
-                <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-zinc-400 block mb-3">
-                    Mục tiêu bữa ăn
-                  </span>
-                  
-                  {/* Meal Times 3 Buttons */}
-                  <div className="grid grid-cols-3 gap-2 mb-6">
-                    {mealTimes.map((time) => (
-                      <button
-                        key={time}
-                        onClick={() => setMealTime(time)}
-                        className={`py-2.5 rounded-xl text-xs font-bold transition-all border ${
-                          mealTime === time
-                            ? "bg-emerald-400 text-black border-emerald-400 shadow-md shadow-emerald-500/20"
-                            : "bg-[#141720] border-white/5 text-zinc-400 hover:text-white"
-                        }`}
-                      >
-                        Bữa {time}
-                      </button>
-                    ))}
-                  </div>
+            {/* Main Input Studio Card */}
+            <div className="bg-[#0e1017] rounded-3xl border border-white/10 p-6 md:p-8 shadow-2xl">
+              
+              {/* TAB 1: IMAGE SCAN (YOLOv8) */}
+              {inputMode === "image" && (
+                <div className="space-y-6">
+                  <div
+                    onDragOver={handleDragOver}
+                    onDragLeave={handleDragLeave}
+                    onDrop={handleDrop}
+                    className={`relative min-h-[340px] rounded-2xl border-2 border-dashed flex flex-col items-center justify-center transition-all ${
+                      isDragging
+                        ? "border-emerald-400 bg-emerald-500/10 scale-[0.99]"
+                        : "border-white/10 bg-[#090a0f] hover:border-white/20"
+                    }`}
+                  >
+                    {isProcessing && (
+                      <div className="absolute inset-0 bg-black/85 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center z-50 p-6 text-center">
+                        <div className="w-12 h-12 border-3 border-zinc-700 border-t-emerald-400 rounded-full animate-spin mb-4" />
+                        <p className="text-xs font-bold uppercase tracking-wider text-emerald-300 animate-pulse">
+                          Đang nhận diện qua YOLOv8 & Lên thực đơn AI...
+                        </p>
+                        <p className="text-xs text-zinc-500 mt-1">Phân tích thực phẩm và tính toán khẩu phần</p>
+                      </div>
+                    )}
 
-                  {/* Diet Modes */}
-                  <div className="mb-6">
-                    <span className="text-xs font-bold uppercase tracking-wider text-zinc-400 block mb-2">
-                      Chế độ ăn ưu tiên:
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {dietOptions.map((opt) => (
-                        <button
-                          key={opt}
-                          onClick={() => toggleDiet(opt)}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
-                            userDiet.includes(opt)
-                              ? "bg-white text-black border-white font-bold"
-                              : "bg-white/[0.03] text-zinc-400 border-white/10 hover:text-white"
+                    {isWebcamActive ? (
+                      <div className="absolute inset-0 bg-black rounded-2xl overflow-hidden">
+                        <video ref={videoRef} autoPlay playsInline className="w-full h-full object-cover scale-x-[-1]" />
+                        <div className="absolute bottom-6 left-0 w-full flex justify-center gap-3 z-10">
+                          <button
+                            onClick={capturePhoto}
+                            className="px-6 py-2.5 bg-emerald-400 text-black rounded-full text-xs font-bold hover:scale-105 transition-transform"
+                          >
+                            Chụp ảnh
+                          </button>
+                          <button
+                            onClick={stopWebcam}
+                            className="px-6 py-2.5 bg-black/60 text-white border border-white/20 rounded-full text-xs font-semibold backdrop-blur-md hover:bg-white/10 transition-colors"
+                          >
+                            Hủy
+                          </button>
+                        </div>
+                      </div>
+                    ) : uploadedImage ? (
+                      <div className="relative w-full h-full p-4 flex flex-col items-center justify-center">
+                        
+                        {/* Image Preview with Bounding Box Overlay */}
+                        <div className="relative inline-block max-w-full max-h-[340px] rounded-xl overflow-visible shadow-xl border border-white/10">
+                          <img
+                            src={uploadedImage}
+                            alt="Uploaded Ingredients"
+                            className="max-h-[340px] max-w-full w-auto h-auto object-contain rounded-xl block"
+                          />
+
+                          {/* Bounding Box Layer */}
+                          {showBoxes && detectedBoxes.length > 0 && (
+                            <div className="absolute inset-0 pointer-events-none">
+                              {detectedBoxes.map((box, idx) => {
+                                const isHovered = hoveredBoxIndex === idx;
+                                return (
+                                  <div
+                                    key={idx}
+                                    onMouseEnter={() => setHoveredBoxIndex(idx)}
+                                    onMouseLeave={() => setHoveredBoxIndex(null)}
+                                    className={`absolute pointer-events-auto rounded-lg transition-all cursor-pointer ${
+                                      isHovered
+                                        ? "border-2 border-emerald-300 bg-emerald-400/30 ring-2 ring-emerald-400/50 scale-[1.01] z-30"
+                                        : "border-2 border-emerald-400 bg-emerald-500/15 hover:border-emerald-300 hover:bg-emerald-400/25 z-10"
+                                    }`}
+                                    style={{
+                                      left: `${box.rect.x}%`,
+                                      top: `${box.rect.y}%`,
+                                      width: `${box.rect.w}%`,
+                                      height: `${box.rect.h}%`,
+                                    }}
+                                  >
+                                    <div className="absolute -top-6 left-0 bg-emerald-500 text-black font-extrabold text-[11px] px-2 py-0.5 rounded shadow whitespace-nowrap flex items-center gap-1 z-40">
+                                      <span>{box.name}</span>
+                                      <span className="text-[10px] opacity-80">{box.confidence}%</span>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Controls */}
+                        <div className="mt-4 flex items-center gap-3">
+                          {detectedBoxes.length > 0 && (
+                            <button
+                              onClick={() => setShowBoxes(!showBoxes)}
+                              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border flex items-center gap-1.5 transition-colors ${
+                                showBoxes
+                                  ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+                                  : "bg-white/5 border-white/10 text-zinc-400 hover:text-white"
+                              }`}
+                            >
+                              {showBoxes ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                              <span>{showBoxes ? "Hiện khung nhận diện" : "Ẩn khung"}</span>
+                              <span className="px-1.5 py-0.2 bg-white/10 rounded-full text-[10px] font-bold">
+                                {detectedBoxes.length}
+                              </span>
+                            </button>
+                          )}
+
+                          <button
+                            onClick={() => {
+                              setUploadedImage(null);
+                              setImageFile(null);
+                              setDetectedBoxes([]);
+                              setShowResults(false);
+                            }}
+                            className="px-4 py-1.5 bg-white/10 hover:bg-white/20 border border-white/10 text-white rounded-full font-semibold text-xs transition-colors flex items-center gap-1.5"
+                          >
+                            <X className="w-3.5 h-3.5" /> Đổi ảnh khác
+                          </button>
+                        </div>
+
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center text-center p-8">
+                        <div
+                          className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4 transition-colors ${
+                            isDragging ? "bg-emerald-400 text-black" : "bg-white/5 border border-white/10 text-zinc-400"
                           }`}
                         >
-                          {opt}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                          <ImagePlus className="w-6 h-6" />
+                        </div>
+                        
+                        <h3 className="text-base font-bold text-white mb-1">Kéo thả ảnh nguyên liệu vào đây</h3>
+                        <p className="text-xs text-zinc-400 mb-6 max-w-sm leading-relaxed">
+                          Hỗ trợ định dạng JPG, PNG, WEBP (chụp đĩa thức ăn, rau củ, thịt cá...)
+                        </p>
 
-                  {/* Allergen Inputs */}
-                  <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-zinc-400 block mb-2">
-                      Dị ứng / Kiêng kỵ:
-                    </span>
-                    <div className="flex gap-2 mb-2">
-                      <input
-                        type="text"
-                        value={allergenInput}
-                        onChange={(e) => setAllergenInput(e.target.value)}
-                        onKeyDown={(e) => e.key === "Enter" && addAllergen()}
-                        placeholder="VD: Đậu phộng, tôm..."
-                        className="flex-1 bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-emerald-400"
-                      />
-                      <button
-                        onClick={addAllergen}
-                        className="px-3 bg-white/10 hover:bg-white/20 rounded-xl text-xs font-bold text-white"
-                      >
-                        +
-                      </button>
-                    </div>
-
-                    <div className="flex flex-wrap gap-1.5">
-                      {userAllergens.map((al) => (
-                        <span
-                          key={al}
-                          className="px-2.5 py-1 bg-red-500/10 border border-red-500/20 text-red-400 rounded-lg text-[11px] font-medium flex items-center gap-1"
-                        >
-                          {al}
-                          <X
-                            className="w-3 h-3 cursor-pointer hover:text-red-300"
-                            onClick={() => setUserAllergens(userAllergens.filter((a) => a !== al))}
+                        <div className="flex gap-3">
+                          <input
+                            ref={fileInputRef}
+                            type="file"
+                            accept="image/*"
+                            onChange={handleFileUpload}
+                            className="hidden"
                           />
-                        </span>
-                      ))}
-                    </div>
+                          <button
+                            onClick={() => fileInputRef.current?.click()}
+                            className="px-5 py-2.5 bg-white text-black rounded-full text-xs font-bold hover:bg-zinc-200 transition-colors shadow-md"
+                          >
+                            Tải ảnh từ máy
+                          </button>
+                          <button
+                            onClick={startWebcam}
+                            className="px-5 py-2.5 bg-[#141720] border border-white/10 text-white rounded-full text-xs font-semibold hover:bg-white/10 transition-colors flex items-center gap-1.5"
+                          >
+                            <Camera className="w-3.5 h-3.5" /> Mở Camera
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
-                </div>
 
-                {/* Primary Button */}
-                <div>
+                  {/* Analyze Image Action Button */}
                   <button
-                    onClick={runAnalysis}
+                    onClick={handleAnalyzeImage}
                     disabled={!imageFile || isProcessing}
                     className="w-full py-4 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-black text-xs font-black uppercase tracking-wider disabled:opacity-30 disabled:cursor-not-allowed hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20"
                   >
                     <Sparkles className="w-4 h-4" />
-                    <span>Phân tích nguyên liệu & Đề xuất món</span>
+                    <span>Phân tích nguyên liệu & Đề xuất món ăn</span>
                   </button>
                 </div>
-              </div>
+              )}
+
+              {/* TAB 2: MANUAL TEXT INPUT */}
+              {inputMode === "text" && (
+                <div className="space-y-6">
+                  {/* Text Input Row */}
+                  <div>
+                    <label className="text-xs font-bold uppercase tracking-wider text-zinc-400 block mb-2">
+                      Nhập tên nguyên liệu bạn đang có:
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={manualInput}
+                        onChange={(e) => setManualInput(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && addManualItem()}
+                        placeholder="VD: Thịt bò, Cà chua, Hành tây..."
+                        className="flex-1 bg-black/50 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white focus:border-emerald-400 outline-none transition-colors"
+                      />
+                      <button
+                        onClick={addManualItem}
+                        className="px-6 bg-white/10 hover:bg-white/20 border border-white/10 text-white rounded-2xl text-xs font-bold transition-colors"
+                      >
+                        + Thêm
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Quick Staples Click-to-add */}
+                  <div>
+                    <span className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider block mb-2">
+                      Chọn nhanh nguyên liệu phổ biến:
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {QUICK_STAPLES.map((staple) => {
+                        const active = manualIngredients.includes(staple);
+                        return (
+                          <button
+                            key={staple}
+                            onClick={() => toggleQuickStaple(staple)}
+                            className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${
+                              active
+                                ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-300"
+                                : "bg-white/5 border-white/5 text-zinc-400 hover:text-white hover:border-white/20"
+                            }`}
+                          >
+                            {active ? `✓ ${staple}` : `+ ${staple}`}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Active Selected Ingredients */}
+                  <div>
+                    <span className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider block mb-2">
+                      Danh sách đã chọn ({manualIngredients.length}):
+                    </span>
+                    <div className="flex flex-wrap gap-2 min-h-[38px] p-3 rounded-2xl bg-black/40 border border-white/5">
+                      {manualIngredients.map((item) => (
+                        <span
+                          key={item}
+                          className="px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold flex items-center gap-1.5"
+                        >
+                          {item}
+                          <X
+                            className="w-3.5 h-3.5 cursor-pointer hover:text-white"
+                            onClick={() => setManualIngredients(manualIngredients.filter((i) => i !== item))}
+                          />
+                        </span>
+                      ))}
+                      {manualIngredients.length === 0 && (
+                        <span className="text-zinc-600 text-xs italic py-1">
+                          Chưa có nguyên liệu nào. Hãy gõ hoặc bấm chọn nhanh ở trên!
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Action Button */}
+                  <button
+                    onClick={handleAnalyzeText}
+                    disabled={manualIngredients.length === 0 || isProcessing}
+                    className="w-full py-4 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-black text-xs font-black uppercase tracking-wider disabled:opacity-30 disabled:cursor-not-allowed hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    <span>Gợi ý món ăn từ nguyên liệu này</span>
+                  </button>
+                </div>
+              )}
 
             </div>
 
@@ -617,26 +734,26 @@ export function HomePage() {
                   className="mt-14 space-y-8"
                 >
                   
-                  {/* Detected Ingredients Bar */}
+                  {/* Active Ingredients Management Bar */}
                   <div className="bg-[#0e1017] border border-white/10 rounded-3xl p-6 md:p-8">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-6 border-b border-white/5">
                       <div>
                         <div className="flex items-center gap-2 mb-1">
                           <span className="text-xs font-bold uppercase tracking-widest text-emerald-400">
-                            Nguyên liệu đã nhận diện ({pantryIngredients.length})
+                            Nguyên liệu đã xác nhận ({currentIngredients.length})
                           </span>
                         </div>
                         <h3 className="text-xl font-bold text-white">
-                          Danh sách nguyên liệu phát hiện được
+                          Danh sách nguyên liệu dùng để nấu
                         </h3>
                         <p className="text-xs text-zinc-400 mt-1">
-                          Bấm dấu ✕ để xóa nếu AI phát hiện sai, hoặc thêm các gia vị bạn có để gợi ý chính xác hơn.
+                          Bấm dấu ✕ để loại bỏ nếu cần, hoặc thêm các gia vị có sẵn trong bếp.
                         </p>
                       </div>
 
                       <button
-                        onClick={handleRegenerateRecipes}
-                        disabled={isRegenerating || pantryIngredients.length === 0}
+                        onClick={handleRegenerateFromIngredients}
+                        disabled={isRegenerating || currentIngredients.length === 0}
                         className="px-5 py-2.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-md shadow-emerald-500/20 shrink-0"
                       >
                         <RefreshCw className={`w-3.5 h-3.5 ${isRegenerating ? "animate-spin" : ""}`} />
@@ -646,7 +763,7 @@ export function HomePage() {
 
                     {/* Ingredient Chips */}
                     <div className="flex flex-wrap items-center gap-2 mb-5">
-                      {pantryIngredients.map((item, idx) => {
+                      {currentIngredients.map((item, idx) => {
                         const boxMatchIdx = detectedBoxes.findIndex(
                           (b) => b.name.toLowerCase() === item.toLowerCase()
                         );
@@ -666,7 +783,7 @@ export function HomePage() {
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                             <span>{item}</span>
                             <button
-                              onClick={() => handleRemovePantryItem(idx)}
+                              onClick={() => handleRemoveIngredient(idx)}
                               className="p-0.5 rounded-full text-zinc-500 hover:text-white transition-colors"
                               title={`Xóa ${item}`}
                             >
@@ -676,25 +793,25 @@ export function HomePage() {
                         );
                       })}
 
-                      {pantryIngredients.length === 0 && (
+                      {currentIngredients.length === 0 && (
                         <span className="text-zinc-500 text-xs italic py-1">
                           Chưa có nguyên liệu nào. Hãy thêm vào bên dưới!
                         </span>
                       )}
                     </div>
 
-                    {/* Add ingredient input */}
+                    {/* Add custom ingredient inline */}
                     <div className="flex gap-2 max-w-md">
                       <input
                         type="text"
                         value={newIngredientInput}
                         onChange={(e) => setNewIngredientInput(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && handleAddPantryItem()}
-                        placeholder="+ Thêm nguyên liệu có sẵn (vd: Hành lá, Trứng gà, Tiêu...)"
+                        onKeyDown={(e) => e.key === 'Enter' && handleAddCustomIngredient()}
+                        placeholder="+ Thêm nguyên liệu (vd: Hành lá, Tiêu, Tỏi...)"
                         className="flex-1 bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-emerald-400 outline-none transition-colors"
                       />
                       <button
-                        onClick={handleAddPantryItem}
+                        onClick={handleAddCustomIngredient}
                         className="px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/10 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors"
                       >
                         <Plus className="w-3.5 h-3.5" /> Thêm
@@ -702,7 +819,7 @@ export function HomePage() {
                     </div>
                   </div>
 
-                  {/* Recipe Cards Grid */}
+                  {/* Suggested Recipes Grid */}
                   <div>
                     <div className="flex items-center gap-2 mb-6">
                       <span className="text-xs font-bold uppercase tracking-widest text-emerald-400">

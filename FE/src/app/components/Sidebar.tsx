@@ -6,11 +6,9 @@ export function Sidebar() {
   const location = useLocation();
 
   const navItems = [
-    { name: "Nhận diện thực phẩm", path: "/", icon: Upload },
-    { name: "Sáng tạo công thức", path: "/recipes", icon: ImageIcon },
-    { name: "Lịch sử phân tích", path: "/history", icon: History },
-    { name: "Lộ trình dinh dưỡng", path: "/meal-plan", icon: CalendarDays },
-    { name: "Hồ sơ cá nhân", path: "/profile", icon: UserCircle },
+    { name: "Quét & Gợi ý món", path: "/", icon: Upload },
+    { name: "Lịch sử nấu ăn", path: "/history", icon: History },
+    { name: "Hồ sơ dinh dưỡng", path: "/profile", icon: UserCircle },
     { name: "Thông tin hệ thống", path: "/about", icon: HelpCircle },
   ];
 
