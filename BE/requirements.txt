@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+ultralytics
+opencv-python
+numpy
+groq
+python-multipart
+python-dotenv
+motor
+passlib
+bcrypt==3.2.2
+python-jose
