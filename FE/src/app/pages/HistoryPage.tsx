@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
-import axios from "axios";
+import api from "../../service/api";
 import { Clock, X, ChevronLeft, ChevronRight, Search, Activity } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ReactLenis } from "lenis/react";
@@ -29,7 +29,7 @@ export function HistoryPage() {
     const token = localStorage.getItem("access_token");
     if (!token) return navigate("/auth");
     try {
-      const res = await axios.get("http://localhost:8000/my-history", { headers: { Authorization: `Bearer ${token}` } });
+      const res = await api.get("/my-history");
       const formattedHistory: HistoryItem[] = (res.data.history || []).map((item: any) => {
         const firstRecipe = item.suggestions?.[0];
         const dateObj = new Date(item.timestamp);

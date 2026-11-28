@@ -1,5 +1,5 @@
 import { useState } from "react";
-import axios from "axios";
+import api from "../../service/api";
 import { useNavigate } from "react-router";
 import { Search, ChevronLeft, ChevronRight, Clock, Flame, ArrowRight, Plus, X, Loader2, Sparkles, Settings2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -36,7 +36,7 @@ export function RecipesPage() {
     if (ingredients.length === 0) return alert("Vui lòng nhập ít nhất 1 nguyên liệu.");
     setIsGenerating(true); setHasSearched(true);
     try {
-      const res = await axios.post("http://localhost:8000/recipe/generate", { ingredients, dietModes, allergens });
+      const res = await api.post("/recipe/generate", { ingredients, dietModes, allergens });
       const mappedRecipes = (res.data.suggestions || []).map((recipe: any, index: number) => {
         const p = recipe.nutrition?.protein || 0; const c = recipe.nutrition?.carbs || 0; const f = recipe.nutrition?.fat || 0;
         return {
@@ -62,7 +62,7 @@ export function RecipesPage() {
     const token = localStorage.getItem("access_token");
     if (token) {
       try {
-        await axios.post('http://localhost:8000/save-history', {
+        await api.post('/save-history', {
           input_data: { dietModes, allergens },
           detected_ingredients: ingredients, // Lưu chính xác mảng nguyên liệu user vừa gõ
           selected_recipe: recipe

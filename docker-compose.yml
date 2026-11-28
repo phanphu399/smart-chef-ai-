@@ -1,0 +1,14 @@
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: smartchef-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: smart_chef_db
+    volumes:
+      - mongodb_data:/data/db
+
+volumes:
+  mongodb_data:

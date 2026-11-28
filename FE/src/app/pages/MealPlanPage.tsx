@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import api from "../../service/api";
 import { Calendar, Flame, Coffee, Sun, Moon, Loader2, Sparkles, AlertCircle, RefreshCw } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ReactLenis } from "lenis/react";
@@ -18,7 +18,7 @@ export function MealPlanPage() {
         if (!token) return setError("Vui lòng xác thực tài khoản.");
         setIsFetching(true);
         try {
-            const res = await axios.get("http://localhost:8000/recipe/weekly-plan", { headers: { Authorization: `Bearer ${token}` } });
+            const res = await api.get("/recipe/weekly-plan");
             setWeeklyPlan(res.data.weekly_plan);
         } catch (err) { setError("Không thể tải lộ trình."); } finally { setIsFetching(false); }
     };
@@ -27,7 +27,7 @@ export function MealPlanPage() {
         const token = localStorage.getItem("access_token");
         setIsGenerating(true); setError(null);
         try {
-            const res = await axios.post("http://localhost:8000/recipe/weekly-plan", {}, { headers: { Authorization: `Bearer ${token}` } });
+            const res = await api.post("/recipe/weekly-plan", {});
             setWeeklyPlan(res.data.weekly_plan);
         } catch (err) { setError("Lỗi khi tạo lộ trình mới."); } finally { setIsGenerating(false); }
     };

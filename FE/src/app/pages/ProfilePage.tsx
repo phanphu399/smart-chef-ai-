@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import api from "../../service/api";
 import { User, Dumbbell, Scale, Heart, Salad, Leaf, ShieldAlert, X, Plus, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ReactLenis } from "lenis/react";
@@ -28,7 +28,7 @@ export function ProfilePage() {
         const token = localStorage.getItem("access_token");
         if (!token) return;
         try {
-            const res = await axios.get("http://localhost:8000/auth/me", { headers: { Authorization: `Bearer ${token}` } });
+            const res = await api.get("/auth/me");
             setUsername(res.data.username); setDietModes(res.data.diet_modes || []); setAllergens(res.data.allergens || []);
         } catch (err) {} finally { setIsLoading(false); }
     };
@@ -37,7 +37,7 @@ export function ProfilePage() {
         const token = localStorage.getItem("access_token");
         setIsSaving(true);
         try {
-            await axios.put("http://localhost:8000/auth/me/preferences", { diet_modes: dietModes, allergens: allergens }, { headers: { Authorization: `Bearer ${token}` } });
+            await api.put("/auth/me/preferences", { diet_modes: dietModes, allergens: allergens });
             // Có thể thêm 1 toast thông báo thành công nhẹ nhàng ở đây
         } catch (err) { alert("Lưu thất bại."); } finally { setIsSaving(false); }
     };

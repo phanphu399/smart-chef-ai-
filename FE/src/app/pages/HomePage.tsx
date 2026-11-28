@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router";
-import axios from "axios";
+import api from "../../service/api";
 import { Upload, Camera, Flame, Clock, X, Plus, ImagePlus, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { ReactLenis } from "lenis/react";
@@ -36,7 +36,7 @@ export function HomePage() {
       const token = localStorage.getItem("access_token");
       if (!token) return;
       try {
-        const res = await axios.get('http://localhost:8000/auth/me', { headers: { 'Authorization': `Bearer ${token}` } });
+        const res = await api.get('/auth/me');
         setUserDiet(res.data.diet_modes || []); setUserAllergens(res.data.allergens || []);
       } catch (err) {}
     };
@@ -56,11 +56,11 @@ export function HomePage() {
   
   const handleConfirmAndAnalyze = async () => {
     setShowConfirmModal(false); setIsProcessing(true); const token = localStorage.getItem("access_token");
-    try { await axios.put('http://localhost:8000/auth/me/preferences', { diet_modes: userDiet, allergens: userAllergens }, { headers: { 'Authorization': `Bearer ${token}` } }); } catch (err) {}
+    try { await api.put('/auth/me/preferences', { diet_modes: userDiet, allergens: userAllergens }); } catch (err) {}
     const requestData = { mealTime, dietModes: userDiet, allergens: userAllergens };
     const formData = new FormData(); formData.append("file", imageFile!); formData.append("data", JSON.stringify(requestData));
     try {
-      const res = await axios.post('http://localhost:8000/detect-ingredients', formData, { headers: { 'Content-Type': 'multipart/form-data', 'Authorization': `Bearer ${token}` } });
+      const res = await api.post('/detect-ingredients', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
       setDetectedDetails(res.data.details || []);
       const mappedRecipes = (res.data.suggestions || []).map((r: any, i: number) => ({ id: String(i + 1), name: r.name, reason: r.reason, calories: Math.round(((r.nutrition?.protein||0)*4)+((r.nutrition?.carbs||0)*4)+((r.nutrition?.fat||0)*9)) || r.calories || 0, cookTime: r.cookingTime || 15, image: r.image || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400", ingredientsList: r.ingredients || [], instructions: r.instructions || [], servings: r.servings || 2 }));
       setSuggestedRecipes(mappedRecipes); setShowResults(true);
@@ -73,7 +73,7 @@ export function HomePage() {
     const token = localStorage.getItem("access_token");
     if (token) {
       try {
-        await axios.post('http://localhost:8000/save-history', {
+        await api.post('/save-history', {
           input_data: { mealTime, dietModes: userDiet, allergens: userAllergens },
           detected_ingredients: detectedDetails.map(d => d.name),
           selected_recipe: recipe

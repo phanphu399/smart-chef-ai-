@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router";
-import axios from "axios";
+import api from "../../service/api";
 import { Search, Loader2, ArrowRight, Flame, Clock } from "lucide-react";
 import { motion } from "framer-motion";
 import { ReactLenis } from "lenis/react";
@@ -28,7 +28,7 @@ export function SearchRecipe() {
         setRecipe(null);
 
         try {
-            const res = await axios.post("http://localhost:8000/recipe/search", {
+            const res = await api.post("/recipe/search", {
                 query: searchStr
             });
 
@@ -70,7 +70,7 @@ export function SearchRecipe() {
         const token = localStorage.getItem("access_token");
         if (token) {
             try {
-                await axios.post('http://localhost:8000/save-history', {
+                await api.post('/save-history', {
                     input_data: { query: query }, // Lưu lại từ khóa đã search
                     detected_ingredients: recipe.ingredientsList || [], 
                     selected_recipe: recipe

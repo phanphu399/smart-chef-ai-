@@ -1,6 +1,6 @@
 import { useState, FormEvent } from "react";
 import { useNavigate } from "react-router";
-import axios from "axios";
+import api from "../../service/api";
 import { User, Lock, Loader2, AlertCircle, ChefHat } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { AnimatedPage } from "../components/AnimatedPage";
@@ -18,13 +18,13 @@ export function AuthPage() {
         try {
             if (isLoginMode) {
                 const formData = new URLSearchParams(); formData.append("username", username); formData.append("password", password);
-                const res = await axios.post("http://localhost:8000/auth/login", formData, { headers: { "Content-Type": "application/x-www-form-urlencoded" } });
+                const res = await api.post("/auth/login", formData, { headers: { "Content-Type": "application/x-www-form-urlencoded" } });
                 localStorage.setItem("access_token", res.data.access_token); navigate("/");
             } else {
                 if (password !== confirmPassword) { setError("Mật khẩu không khớp."); setIsLoading(false); return; }
-                await axios.post("http://localhost:8000/auth/register", { username, password });
+                await api.post("/auth/register", { username, password });
                 const formData = new URLSearchParams(); formData.append("username", username); formData.append("password", password);
-                const loginRes = await axios.post("http://localhost:8000/auth/login", formData, { headers: { "Content-Type": "application/x-www-form-urlencoded" } });
+                const loginRes = await api.post("/auth/login", formData, { headers: { "Content-Type": "application/x-www-form-urlencoded" } });
                 localStorage.setItem("access_token", loginRes.data.access_token); navigate("/profile");
             }
         } catch (err: any) { setError(err.response?.data?.detail || "Lỗi kết nối."); } finally { setIsLoading(false); }

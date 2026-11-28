@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 import cv2
 import numpy as np
 import json
@@ -16,11 +17,16 @@ load_dotenv()
 
 router = APIRouter(tags=["Detection & History"])
 
-GROQ_API_KEY = os.getenv("SECRET_GROQ_API")
-client = Groq(api_key=GROQ_API_KEY)
+GROQ_API_KEY = os.getenv("SECRET_GROQ_API") or os.getenv("GROQ_API_KEY")
+client = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
 MODEL_ID = "llama-3.3-70b-versatile"
 # MODEL_ID = "llama-3.1-8b-instant"
-model = YOLO("model/best.pt")
+
+# Đường dẫn model tuyệt đối an toàn
+BASE_DIR = Path(__file__).resolve().parent.parent
+MODEL_PATH = BASE_DIR / "model" / "best.pt"
+model_file = str(MODEL_PATH) if MODEL_PATH.exists() else str(BASE_DIR / "yolov8n.pt")
+model = YOLO(model_file)
 
 class SaveHistoryRequest(BaseModel):
     input_data: Dict[str, Any]
@@ -106,6 +112,8 @@ async def detect_ingredients(
         final_prompt = "\n".join(prompt_parts)
 
         try:
+            if not client:
+                raise Exception("Chưa cấu hình API Key cho Groq (SECRET_GROQ_API trong file .env).")
             chat_completion = client.chat.completions.create(
                 messages=[
                     {"role": "system", "content": "Bạn là đầu bếp trung thực. Nếu không thể nấu món từ nguyên liệu được cho hoặc vi phạm dị ứng, trả về mảng recipes rỗng. Tuyệt đối không bịa đặt."},

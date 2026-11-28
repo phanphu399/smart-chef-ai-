@@ -1,77 +1,131 @@
-## Overview
-SmartChefAI là một ứng dụng thông minh hỗ trợ nhận diện món ăn và nguyên liệu thông qua hình ảnh. Ứng dụng giúp người dùng phân tích thành phần dinh dưỡng, gợi ý công thức nấu ăn dựa trên những nguyên liệu có sẵn, và quản lý thực đơn hàng ngày một cách hiệu quả.
+# 🍳 SmartChefAI — Ứng Dụng Nhận Diện Thực Phẩm & Gợi Ý Thực Đơn Thông Minh
 
-## Features
-- Nhận diện hình ảnh AI: Tải lên hình ảnh nguyên liệu hoặc món ăn để hệ thống tự động nhận diện và phân loại.
-
-- Gợi ý công thức nấu ăn: Đề xuất các món ăn có thể nấu dựa trên danh sách nguyên liệu bạn đang có.
-
-- Phân tích dinh dưỡng: Ước tính lượng calo, protein, chất béo và các chỉ số dinh dưỡng khác của món ăn.
-
-- Quản lý thực đơn: Lưu trữ các công thức yêu thích và lên kế hoạch bữa ăn theo tuần.
-
-## Architecture
-Hệ thống được thiết kế theo mô hình Client-Server. Frontend sẽ xử lý giao diện và tương tác người dùng, gửi các yêu cầu hình ảnh lên Backend. Backend đóng vai trò như một API Gateway, xử lý logic nghiệp vụ, giao tiếp với cơ sở dữ liệu và gọi đến các dịch vụ AI bên ngoài (như Google Vision AI hoặc các mô hình nhận diện tùy chỉnh) để phân tích hình ảnh trả về kết quả cho máy khách.
-
-## Tech Stack
-- Frontend: ReactJS, TypeScript, Zustand (quản lý state).
-
-- Backend: Python (FastAPI/Flask), YOLOv8 (Ultralytics) cho AI/ML.
-
-- Database: MongoDB Atlas.
-
-## Project Structure
-```text
-SmartChefAI/
-├── FE/                     
-│   ├── guidelines/
-│   │   └── Guidelines.md
-│   ├── src/
-│   │   ├── app/
-│   │   ├── imports/
-│   │   ├── styles/
-│   │   └── main.tsx
-│   ├── ATTRIBUTIONS.md
-│   ├── README.md
-│   ├── index.html
-│   ├── package-lock.json
-│   ├── package.json
-│   ├── postcss.config.mjs
-│   ├── vite.config.ts
-│   └── .gitignore
-└── BE/                     
-    ├── model/
-    │   └── best.pt         # Mô hình AI đã train
-    ├── routers/            # Các API endpoints
-    │   ├── __pycache__/
-    │   ├── auth.py         # Xử lý xác thực người dùng
-    │   ├── detect.py       # Xử lý nhận diện hình ảnh
-    │   └── recipe.py       # Xử lý gợi ý công thức
-    ├── database.py         # Kết nối cơ sở dữ liệu
-    ├── main.py             # Entry point của Backend
-    ├── readme.md
-    ├── requirements.txt    # Danh sách thư viện Python
-    ├── security.py         # Cấu hình bảo mật
-    └── yolov8n.pt          # Mô hình YOLOv8 gốc
-```
-## Installation
-1. Khởi chạy Backend (Python)
-Mở terminal và di chuyển vào thư mục BE:
-Yêu cầu máy đã cài đặt python cũng như python extension trong vscode.
-- cd BE
-- py -m pip install -r requirements.txt 
-- python -m uvicorn main:app --reload
-
-2. Khởi chạy Frontend (React/Vite)
-Mở một terminal khác và di chuyển vào thư mục FE:
-- cd FE
-- npm install
-- npm run dev
+![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)
+![Python](https://img.shields.io/badge/Python_3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![YOLOv8](https://img.shields.io/badge/YOLOv8-Ultralytics-00FFFF?style=for-the-badge)
+![Groq](https://img.shields.io/badge/Groq-Llama_3.3_70B-F55036?style=for-the-badge)
+![React](https://img.shields.io/badge/React_18-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-4EA94B?style=for-the-badge&logo=mongodb&logoColor=white)
 
 ---
 
-## ?? Author
-- **Phan M? Ph�**
+## 📌 Tổng Quan (Overview)
+**SmartChefAI** là giải pháp phần mềm thông minh hỗ trợ nhận diện nguyên liệu thực phẩm qua hình ảnh, từ đó tính toán thành phần dinh dưỡng, đề xuất các món ăn phù hợp với khẩu vị/chế độ ăn của người dùng và xây dựng lộ trình thực đơn 7 ngày thông minh.
+
+---
+
+## ✨ Tính Năng Nổi Bật (Key Features)
+
+- **Nhận diện nguyên liệu bằng Computer Vision (YOLOv8):** Tải ảnh hoặc chụp trực tiếp từ webcam để mô hình AI nhận diện chính xác nguyên liệu (hỗ trợ 65 nhóm thực phẩm phổ biến).
+- **Gợi ý món ăn theo ngữ cảnh (Groq LLM - Llama 3.3 70B):** Tự động sinh công thức món ăn chi tiết (thời gian nấu, số lượng khẩu phần, nguyên liệu, hướng dẫn từng bước).
+- **Tuân thủ chế độ ăn & lọc dị ứng:** Bắt buộc mô hình loại bỏ các nguyên liệu gây dị ứng (hải sản, trứng, đậu phộng, etc.) và tuân thủ chế độ ăn riêng (Ăn chay, Keto, Eat Clean).
+- **Kế hoạch bữa ăn hàng tuần (Weekly Meal Plan):** Tự động lập thực đơn dinh dưỡng 7 ngày kèm tổng lượng calories mỗi ngày.
+- **Tìm kiếm món ăn thông minh:** Tra cứu công thức bằng ngôn ngữ tự nhiên.
+- **Lưu trữ & Quản lý lịch sử:** Lưu lịch sử các lần gợi ý món ăn yêu thích trên MongoDB.
+
+---
+
+## 🏗️ Kiến Trúc Hệ Thống (Architecture)
+
+```text
+┌─────────────────────────┐         ┌──────────────────────────────┐
+│  React 18 + TypeScript  │ <─────> │       FastAPI Backend        │
+│    (Tailwind CSS +      │  REST   │      (Port: 8000)            │
+│       Zustand)          │  APIs   │                              │
+└─────────────────────────┘         └──────┬────────────────┬──────┘
+                                           │                │
+                                    ┌──────▼──────┐  ┌──────▼──────┐
+                                    │ YOLOv8 Model│  │ Groq Cloud  │
+                                    │ (best.pt)   │  │ (LLM API)   │
+                                    └─────────────┘  └─────────────┘
+                                           │
+                                    ┌──────▼──────┐
+                                    │   MongoDB   │
+                                    │(Users/Plans)│
+                                    └─────────────┘
+```
+
+---
+
+## 🛠️ Cấu Trúc Thư Mục (Project Structure)
+
+```text
+smart-chef-ai/
+├── BE/                         # Backend (FastAPI, Python)
+│   ├── model/                  # Mô hình YOLOv8 weights (best.pt)
+│   ├── routers/                # API Endpoints (auth, detect, recipe)
+│   ├── database.py             # Kết nối MongoDB (Motor async)
+│   ├── security.py             # Xác thực JWT & Hash mật khẩu
+│   ├── main.py                 # Entry point của server
+│   ├── .env.example            # Mẫu cấu hình môi trường Backend
+│   └── requirements.txt        # Danh sách thư viện Python
+├── FE/                         # Frontend (React 18, Vite, TypeScript)
+│   ├── src/
+│   │   ├── app/pages/          # Màn hình chức năng (Home, Auth, Recipes, Profile, etc.)
+│   │   ├── service/api.ts      # Axios client trung tâm (JWT auto-attach)
+│   │   └── main.tsx            # Entry point Frontend
+│   ├── .env.example            # Mẫu cấu hình môi trường Frontend
+│   └── package.json            # Cấu hình dependencies Frontend
+├── docker-compose.yml          # Chạy MongoDB cục bộ nhanh chóng
+├── run-backend.bat             # Script 1-click khởi chạy Backend
+├── run-frontend.bat            # Script 1-click khởi chạy Frontend
+└── README.md
+```
+
+---
+
+## 🚀 Hướng Dẫn Cài Đặt & Khởi Chạy (Quick Start)
+
+### 1. Chuẩn bị môi trường & Cơ sở dữ liệu
+Khởi động MongoDB local bằng Docker (nếu chưa có MongoDB Atlas):
+```bash
+docker compose up -d
+```
+
+### 2. Cấu hình Backend (Python FastAPI)
+1. Di chuyển vào thư mục `BE`:
+   ```bash
+   cd BE
+   ```
+2. Tạo file `.env` từ file mẫu:
+   ```bash
+   copy .env.example .env
+   ```
+   *(Mở `.env` và thêm Groq API Key của bạn tại biến `SECRET_GROQ_API`)*
+3. Cài đặt thư viện:
+   ```bash
+   pip install -r requirements.txt
+   ```
+4. Khởi chạy server:
+   ```bash
+   python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
+   ```
+   *(Hoặc click đúp file `run-backend.bat`)*
+
+Tài liệu API Swagger có sẵn tại: `http://127.0.0.1:8000/docs`
+
+### 3. Cấu hình Frontend (React Vite)
+1. Di chuyển vào thư mục `FE`:
+   ```bash
+   cd FE
+   ```
+2. Cài đặt các gói npm:
+   ```bash
+   npm install
+   ```
+3. Khởi chạy ứng dụng:
+   ```bash
+   npm run dev
+   ```
+   *(Hoặc click đúp file `run-frontend.bat`)*
+
+Truy cập giao diện tại: `http://localhost:5173`
+
+---
+
+## 👤 Tác Giả (Author)
+- **Phan Mỹ Phú**
 - **GitHub:** [@phanphu399](https://github.com/phanphu399)
-- **Email:** phanphu399@gmail.com
-- **University:** �?i h?c C?n Tho (Can Tho University)
+- **Email:** [phanphu399@gmail.com](mailto:phanphu399@gmail.com)
+- **Đại học:** Đại học Cần Thơ (Can Tho University)

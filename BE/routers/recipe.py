@@ -11,9 +11,9 @@ load_dotenv()
 # Tạo một "nhánh" router riêng cho tính năng Recipe
 router = APIRouter(prefix="/recipe", tags=["Recipe Generator"])
 
-# Khởi tạo kết nối với AI Groq
-GROQ_API_KEY = os.getenv("SECRET_GROQ_API")
-client = Groq(api_key=GROQ_API_KEY)
+# Khởi tạo kết nối với AI Groq (Safe / Lazy fallback)
+GROQ_API_KEY = os.getenv("SECRET_GROQ_API") or os.getenv("GROQ_API_KEY")
+client = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
 MODEL_ID = "llama-3.3-70b-versatile"
 
 # 1. Tạo "Cái khuôn" (Model) để quy định dữ liệu Frontend gửi lên phải có hình dáng thế nào
@@ -59,6 +59,16 @@ async def generate_recipes(request: RecipeRequest):
     final_prompt = "\n".join(prompt_parts)
     
     # 4. Gửi yêu cầu sang Groq AI và chờ kết quả
+    if not client:
+        raise HTTPException(
+            status_code=503,
+            detail="Chưa cấu hình API Key Groq AI (SECRET_GROQ_API trong file .env). Vui lòng cấu hình để tạo công thức."
+        )
+    if not client:
+        raise HTTPException(
+            status_code=503,
+            detail="Chưa cấu hình API Key Groq AI (SECRET_GROQ_API trong file .env). Vui lòng cấu hình để tìm kiếm."
+        )
     try:
         chat_completion = client.chat.completions.create(
             messages=[
@@ -121,6 +131,11 @@ async def search_recipe(request: SearchRequest):
     Lưu ý: CHỈ TRẢ VỀ JSON THUẦN TÚY. KHÔNG VIẾT LỜI DẪN hay bất kỳ định dạng nào khác.
     """
     
+    if not client:
+        raise HTTPException(
+            status_code=503,
+            detail="Chưa cấu hình API Key Groq AI (SECRET_GROQ_API trong file .env). Vui lòng cấu hình để tìm kiếm."
+        )
     try:
         chat_completion = client.chat.completions.create(
             messages=[
@@ -192,6 +207,11 @@ async def generate_new_weekly_plan(current_user: dict = Depends(get_current_user
 
     final_prompt = "\n".join(prompt_parts)
 
+    if not client:
+        raise HTTPException(
+            status_code=503,
+            detail="Chưa cấu hình API Key Groq AI (SECRET_GROQ_API trong file .env). Vui lòng cấu hình để tìm kiếm."
+        )
     try:
         chat_completion = client.chat.completions.create(
             messages=[
